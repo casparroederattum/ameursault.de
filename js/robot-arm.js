@@ -21,8 +21,17 @@
   // and three block ends. Each layer sits a little off the one below (0.35 each): small
   // inaccuracies that add up the higher it gets.
   var TX = 262, LAYERS = 12, LH = 10, BW = 48, EW = 15;
-  var STUMP = 4;                       // the lowest 4 layers stay standing
   function off(i) { return 0.35 * i; }
+
+  // Every visit the tower falls a little differently: where it breaks, how far it tips
+  // before it comes apart, how hard it falls and how much the blocks scatter.
+  var seed = 1 + Math.floor(Math.random() * 2147483645);
+  function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var STUMP = 3 + Math.floor(rand() * 3);  // the lowest 3 to 5 layers stay standing
+  var BREAK = 0.4 + 0.45 * rand();         // tilt (radians) at which it comes apart
+  var PULL = 20 + 14 * rand();             // how hard it falls
+  var SCATTER = 0.4 + 1.8 * rand();        // how much the single blocks fly apart
+  var ROCK = 0.02 + 0.025 * rand();        // how strongly it wobbles first
   var HOME = { x: 172, y: FLOOR - LH / 2 };                       // the extra block, on the floor
   var TOP = { x: TX + off(LAYERS - 1) + 3, y: FLOOR - LAYERS * LH - LH / 2 }; // ...and where it goes, 3 off
 
@@ -58,8 +67,6 @@
   }
   function wrapAngle(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; }
   function deg(a) { return Math.round(a * 180 / Math.PI); }
-  var seed = 7;
-  function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } // same every visit
 
   // Elbow position for a wrist target ("elbow up", like a real desk arm).
   function elbowFor(w) {
@@ -119,9 +126,9 @@
     var p = pivot();
     upper.forEach(function (b) {
       b.free = true;
-      b.vx = -omega * (b.y - p.y) + 14 * (rand() - 0.3);
-      b.vy = omega * (b.x - p.x) - 8 * rand();
-      b.va = omega * (0.8 + 0.4 * rand());
+      b.vx = -omega * (b.y - p.y) + 14 * SCATTER * (rand() - 0.3);
+      b.vy = omega * (b.x - p.x) - 8 * SCATTER * rand();
+      b.va = omega * (0.8 + 0.4 * SCATTER * rand());
     });
   }
 
@@ -161,15 +168,15 @@
     if (t < WOBBLE) return;
     if (t < TIP) {
       // Rocking back and forth, a bit more each time: three swings in one second.
-      var s = part(t, WOBBLE, TIP), A = 0.006 + 0.03 * s;
+      var s = part(t, WOBBLE, TIP), A = 0.006 + ROCK * s;
       theta = A * Math.sin(6 * Math.PI * s);
-      omega = 0.03 * Math.sin(6 * Math.PI * s) + A * 6 * Math.PI * Math.cos(6 * Math.PI * s);
+      omega = ROCK * Math.sin(6 * Math.PI * s) + A * 6 * Math.PI * Math.cos(6 * Math.PI * s);
       placeRigid();
     } else if (!broken) {
-      omega += 25 * Math.sin(theta + 0.05) * DT;
+      omega += PULL * Math.sin(theta + 0.05) * DT;
       theta += omega * DT;
       placeRigid();
-      if (theta > 0.6) breakApart();
+      if (theta > BREAK) breakApart();
     } else {
       upper.forEach(function (b) { if (b.free) stepFree(b); });
     }
