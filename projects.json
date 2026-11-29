@@ -31,9 +31,20 @@
       "Working on it right now (-:",
       "I'm learning robotics with the SO-101, a small open-source arm you can 3D-print.",
       "So far it lives in simulation: I load the arm in MuJoCo, read each motor's limits so I never command past them, and make every joint wave in a slow sine. The picture is from there.",
-      "The motors are already bought. In December I'm building the real arm, and then I'll teach it a first task from demonstrations. The robot on this page is a rehearsal."
+      "The motors are already bought. In December I'm building the real arm, and then I'll teach it a first task from demonstrations. The robot on this page is a rehearsal.",
+      "I thought about what my SO-101 project should be. Chess would be fun, of course, but it has been done many times already. Jenga is less common, as far as I know, and also a bit harder: when you play Jenga or build a tower, the inaccuracies of earlier moves add up. If the first layer is 1 mm off, the layers above end up even further off.",
+      "To prepare, I read this MIT paper on a robot playing Jenga: \"See, feel, act\" by Fazeli et al. (Science Robotics, 2019)."
     ],
-    "links": []
+    "links": [
+      {
+        "label": "MIT Jenga paper",
+        "url": "https://doi.org/10.1126/scirobotics.aav3123"
+      },
+      {
+        "label": "PDF",
+        "url": "https://dspace.mit.edu/handle/1721.1/126656"
+      }
+    ]
   },
   {
     "title": "Frugal Site Check",
