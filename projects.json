@@ -31,8 +31,8 @@
       "Working on it right now (-:",
       "I'm learning imitation learning with the SO-101, a small open-source arm you can 3D-print.",
       "I've already worked with it in simulation, and in December I'm building the real arm. Then I'll teach it a first task from demonstrations. The robot on this page is a rehearsal.",
-      "I thought about what my SO-101 project should be. Chess would be fun, of course, but it has been done many times already. Jenga is less common, as far as I know, and also a bit harder: when you play Jenga or build a tower, the inaccuracies of earlier moves add up. If the first layer is 1 mm off, the layers above end up even further off.",
-      "To prepare, I read this MIT paper on a robot playing Jenga: \"See, feel, act\" by Fazeli et al. (Science Robotics, 2019)."
+      "I thought about what project I should do for my SO-101 arm project. Chess would be fun, of course, but this has been done multiple times already. To my knowledge, Jenga is not so common, though, and also a little bit harder, because when playing Jenga or building a Jenga tower, the inaccuracies of the previous actions add up (e.g. building the tower with the first layer being 1 mm inaccurate leads to greater inaccuracies in the top layers).",
+      "To prepare for this, I read this MIT paper on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output."
     ],
     "links": [
       {
