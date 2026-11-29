@@ -345,9 +345,10 @@
   // Our own clock: it only moves while frames are actually drawn, and never jumps more
   // than 1/20 s per frame. So if the page loads in a background tab (a link opened from
   // a chat app, say), the show waits instead of being over before anyone looks.
+  var SPEED = 0.85;                  // the show runs a bit slower than real time: about 9.4 s
   var t = 0, last = 0, frame = 0, started = false, finished = false;
   function tick(now) {
-    if (last) t += Math.min((now - last) / 1000, 0.05);
+    if (last) t += Math.min((now - last) / 1000, 0.05) * SPEED;
     last = now;
     draw(Math.min(t, END));
     if (t < END) frame = requestAnimationFrame(tick);

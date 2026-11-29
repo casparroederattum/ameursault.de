@@ -8,7 +8,7 @@
 
   var COLS = 10, ROWS = 6, WIDTH = 64;      // we show 10 cells of a 64-cell ring
   var FIRST = Math.floor(WIDTH / 2) - 5;     // left edge of the window, centred on the seed
-  var BEAT = 650;                            // ms per new row
+  var BEAT = 715;                            // ms per new row
   var NS = "http://www.w3.org/2000/svg";
 
   // Rule 30 on a ring: a single cell in the middle to start with.
