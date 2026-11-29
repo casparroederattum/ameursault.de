@@ -142,10 +142,10 @@ button { font: inherit; color: inherit; }
 /* ---------- hero ---------- */
 .hero-grid { display: grid; gap: 24px; }
 .name {
-  font-weight: 700;
-  font-size: clamp(2.9rem, 14.5vw, 5.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  font-size: clamp(2.3rem, 10.5vw, 4.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-transform: uppercase;
 }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
@@ -177,7 +177,7 @@ button { font: inherit; color: inherit; }
 .pixels rect.new { fill: var(--orange); }
 @media (max-width: 859px) {
   .pixels { top: 150px; width: 64px; }
-  .name { padding-right: 76px; }
+  .name, .tags { padding-right: 76px; }
 }
 
 /* ---------- robot-arm stage ---------- */
@@ -187,8 +187,9 @@ button { font: inherit; color: inherit; }
 .stage .line { fill: none; stroke: var(--ink); stroke-width: 2; }
 .stage .part { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
 .stage .led { fill: var(--orange); }
-/* Split cells keep a constant rim width however small they get. */
-.stage .cell-rim { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+/* Jenga blocks; the one the arm adds is orange. */
+.stage .block { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.stage .block.new { fill: var(--orange); }
 .stage .link { stroke: var(--ink); stroke-width: 13; stroke-linecap: round; }
 .stage .link-in { stroke: var(--paper); stroke-width: 7; stroke-linecap: round; }
 .stage .joint { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }

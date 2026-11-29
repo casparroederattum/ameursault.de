@@ -44,13 +44,13 @@
   <!-- Preload the two fonts visible first, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
-  <script src="js/robot-arm.js?v=6" defer></script>
-  <script src="js/page.js?v=6" defer></script>
-  <script src="js/pixels.js?v=6" defer></script>
+  <script src="js/robot-arm.js?v=7" defer></script>
+  <script src="js/page.js?v=7" defer></script>
+  <script src="js/pixels.js?v=7" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -108,19 +108,10 @@
 
         <figure class="stage">
           <svg id="arm-scene" viewBox="0 0 420 290" role="group" aria-labelledby="scene-title">
-            <title id="scene-title">A small robot arm picks up my portrait and drops it. It bounces, splits into little cells that zoom off to the right, and then comes back. Afterwards you can move the arm yourself and pick the portrait up again.</title>
+            <title id="scene-title">A small robot arm puts one more block on top of a Jenga tower. The tower wobbles and falls over. Afterwards you can move the arm yourself.</title>
 
-            <!-- My face. JS moves this group; without JS it simply sits here. -->
-            <g id="face" transform="translate(330 226)">
-              <image href="img/face.webp" x="-44" y="-44" width="88" height="88" />
-              <circle class="line" r="44" />
-            </g>
-
-            <!-- The face after it splits (cell-splitting, agar-style): four copies JS scales and moves. -->
-            <g class="cell" id="c0" opacity="0"><image href="img/face.webp" x="-44" y="-44" width="88" height="88" /><circle class="cell-rim" r="44" /></g>
-            <g class="cell" id="c1" opacity="0"><image href="img/face.webp" x="-44" y="-44" width="88" height="88" /><circle class="cell-rim" r="44" /></g>
-            <g class="cell" id="c2" opacity="0"><image href="img/face.webp" x="-44" y="-44" width="88" height="88" /><circle class="cell-rim" r="44" /></g>
-            <g class="cell" id="c3" opacity="0"><image href="img/face.webp" x="-44" y="-44" width="88" height="88" /><circle class="cell-rim" r="44" /></g>
+            <!-- Jenga tower and the extra block. js/robot-arm.js draws the blocks in here. -->
+            <g id="tower"></g>
 
             <!-- Robot arm: base, two links, two-finger gripper. My own drawing, SO-101 vibes. -->
             <rect class="part" x="58" y="250" width="64" height="20" rx="3" />
@@ -133,13 +124,13 @@
             <circle class="joint" cx="90" cy="190" r="10" />
             <circle id="elbow" class="joint dof" cx="20" cy="68.7" r="8" />
             <g id="grip" transform="translate(150 66)">
-              <line class="palm" x1="-62" y1="4" x2="62" y2="4" />
-              <g id="fL" transform="translate(-56 0)"><path class="finger" d="M0 4 V48 L7 56" /></g>
-              <g id="fR" transform="translate(56 0)"><path class="finger" d="M0 4 V48 L-7 56" /></g>
+              <line class="palm" x1="-40" y1="4" x2="40" y2="4" />
+              <g id="fL" transform="translate(-34 0)"><path class="finger" d="M0 4 V34 L4 37" /></g>
+              <g id="fR" transform="translate(34 0)"><path class="finger" d="M0 4 V34 L-4 37" /></g>
               <circle class="joint dof" r="6" />
               <!-- Touch areas, bigger than what you see. Tap the fingers to open or close them,
                    drag the hub to bend the elbow. -->
-              <rect id="h-grip" class="handle" x="-70" y="10" width="140" height="56" tabindex="-1"
+              <rect id="h-grip" class="handle" x="-50" y="10" width="100" height="44" tabindex="-1"
                     role="switch" aria-checked="true" aria-label="Gripper open" />
               <circle id="h-elbow" class="handle" r="30" tabindex="-1"
                       role="slider" aria-label="Elbow joint" aria-valuemin="-150" aria-valuemax="150" aria-valuenow="0" />
