@@ -6,7 +6,7 @@
   <title>Caspar Röder</title>
   <meta name="description" content="Caspar Röder: Information Engineering at TUM Campus Heilbronn. I build something every week and write about what I learn.">
   <link rel="canonical" href="https://ameursault.de/">
-  <meta name="theme-color" content="#f2f1ee">
+  <meta name="theme-color" content="#c9cacc">
 
   <!-- Link previews (LinkedIn, WhatsApp, Slack...) -->
   <meta property="og:type" content="website">
@@ -44,12 +44,12 @@
   <!-- Preload the two fonts visible first, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
-  <script src="js/robot-arm.js?v=10" defer></script>
-  <script src="js/page.js?v=10" defer></script>
+  <script src="js/robot-arm.js?v=11" defer></script>
+  <script src="js/page.js?v=11" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -69,39 +69,11 @@
           <li>Robotics in Healthcare, eventually</li>
         </ul>
 
+        <!-- A 3D robot arm made of zeros and ones, drawn by js/robot-arm.js. -->
         <figure class="stage">
-          <svg id="arm-scene" viewBox="0 0 420 290" role="group" aria-labelledby="scene-title">
-            <title id="scene-title">A small robot arm puts one more block on top of a Jenga tower. The tower wobbles and falls over. Afterwards you can move the arm yourself.</title>
-
-            <!-- Jenga tower and the extra block. js/robot-arm.js draws the blocks in here. -->
-            <g id="tower"></g>
-
-            <!-- Robot arm: base, two links, two-finger gripper. My own drawing, SO-101 vibes. -->
-            <rect class="part" x="58" y="250" width="64" height="20" rx="3" />
-            <rect class="part" x="78" y="200" width="24" height="52" rx="3" />
-            <circle class="led" cx="110" cy="260" r="3.5" />
-            <line id="l1" class="link" x1="90" y1="190" x2="20" y2="68.7" />
-            <line id="l1i" class="link-in" x1="90" y1="190" x2="20" y2="68.7" />
-            <line id="l2" class="link" x1="20" y1="68.7" x2="150" y2="66" />
-            <line id="l2i" class="link-in" x1="20" y1="68.7" x2="150" y2="66" />
-            <circle class="joint" cx="90" cy="190" r="10" />
-            <circle id="elbow" class="joint dof" cx="20" cy="68.7" r="8" />
-            <g id="grip" transform="translate(150 66)">
-              <line class="palm" x1="-40" y1="4" x2="40" y2="4" />
-              <g id="fL" transform="translate(-34 0)"><path class="finger" d="M0 4 V34 L4 37" /></g>
-              <g id="fR" transform="translate(34 0)"><path class="finger" d="M0 4 V34 L-4 37" /></g>
-              <circle class="joint dof" r="6" />
-              <!-- Touch areas, bigger than what you see. Tap the fingers to open or close them,
-                   drag the hub to bend the elbow. -->
-              <rect id="h-grip" class="handle" x="-50" y="10" width="100" height="44" tabindex="-1"
-                    role="switch" aria-checked="true" aria-label="Gripper open" />
-              <circle id="h-elbow" class="handle" r="30" tabindex="-1"
-                      role="slider" aria-label="Elbow joint" aria-valuemin="-150" aria-valuemax="150" aria-valuenow="0" />
-            </g>
-            <!-- Drag the elbow to swing the whole arm around the shoulder. -->
-            <circle id="h-shoulder" class="handle" cx="20" cy="68.7" r="30" tabindex="-1"
-                    role="slider" aria-label="Shoulder joint" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" />
-          </svg>
+          <button class="arm" id="arm" type="button" aria-pressed="false" aria-label="Pause the animation: a robot arm drawn with zeros and ones, turning slowly">
+            <canvas width="760" height="752" aria-hidden="true"></canvas>
+          </button>
         </figure>
 
         <div class="about">

@@ -1,393 +1,254 @@
-// Robot arm and a Jenga tower: the arm picks up one block, puts it on top of the tower,
-// the tower wobbles and falls over. Plays once, about 8 seconds. After that the arm is
-// yours: drag the orange joints, tap the gripper.
-// The arm follows a fixed timeline: we only say where the gripper (the "wrist") should be,
-// and simple two-link inverse kinematics works out where the elbow goes. The falling blocks
-// use a tiny physics step (gravity, floor, blocks landing on each other).
+// A 3D robot arm drawn with zeros and ones, in the spirit of the spinning ASCII donut.
+// For every character cell we shoot one ray into a small scene of boxes and cylinders, take
+// the surface it hits first and ask how much light falls on it: bright spots become a light 1,
+// dark spots a heavy 0, and so do the outlines. The arm swings slowly and moves its joints.
+// Drag sideways to turn it, tap (or Enter/Space) to pause it.
 (function () {
-  var svg = document.getElementById("arm-scene");
-  if (!svg) return;
-  var stage = svg.closest(".stage");
-  var NS = "http://www.w3.org/2000/svg";
+  var button = document.getElementById("arm");
+  if (!button) return;
+  var canvas = button.querySelector("canvas");
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  var SHOULDER = { x: 90, y: 190 };
-  var L1 = 140, L2 = 130;              // upper arm, forearm
-  var OPEN = 34, SHUT = 27, CLOSED = 8; // half the gap between the fingers
-  var HOLD = 30;                       // a held block's centre sits this far below the wrist
-  var FLOOR = 270;                     // invisible floor: bottom edge of everything
-  var RIGHT = 418;                     // invisible wall, so no block leaves the picture
+  var COLS = 76, ROWS = 47;
+  var CELL = 1.6;                 // a character cell is this much taller than wide
+  var UNIT = COLS / 3.7;          // cells per unit of the 3D world: 3.7 units fit across
+  var MID = { x: 0.35, y: 1.62 };   // the point of the world in the middle of the picture
+  var TILT = 0.32;                // we look down on the arm a little
+  var FPS = 30;
 
-  // The tower: 12 layers, 10 high. Layers alternate between one long block seen from the side
-  // and three block ends. Each layer sits a little off the one below (0.35 each): small
-  // inaccuracies that add up the higher it gets.
-  var TX = 262, LAYERS = 12, LH = 10, BW = 48, EW = 15;
-  function off(i) { return 0.35 * i; }
-
-  // Every visit the tower falls a little differently: where it breaks, how far it tips
-  // before it comes apart, how hard it falls and how much the blocks scatter.
-  var seed = 1 + Math.floor(Math.random() * 2147483645);
-  function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  var STUMP = 3 + Math.floor(rand() * 3);  // the lowest 3 to 5 layers stay standing
-  var BREAK = 0.4 + 0.45 * rand();         // tilt (radians) at which it comes apart
-  var PULL = 20 + 14 * rand();             // how hard it falls
-  var SCATTER = 0.4 + 1.8 * rand();        // how much the single blocks fly apart
-  var ROCK = 0.02 + 0.025 * rand();        // how strongly it wobbles first
-  var HOME = { x: 172, y: FLOOR - LH / 2 };                       // the extra block, on the floor
-  var TOP = { x: TX + off(LAYERS - 1) + 3, y: FLOOR - LAYERS * LH - LH / 2 }; // ...and where it goes, 3 off
-
-  // Timeline, seconds.
-  var PLACED = 2.85;                   // the arm lets go of the block on top
-  var WOBBLE = 3.3, TIP = 4.3;         // the tower rocks, then starts to fall
-  var END = 8.0;
-
-  var P = {
-    away:  { x: 70,  y: 30 },          // arm starts swung away
-    above: { x: HOME.x, y: 190 },
-    pick:  { x: HOME.x, y: HOME.y - HOLD },
-    lift:  { x: 230, y: 10 },          // control point of the arc
-    over:  { x: TOP.x, y: TOP.y - HOLD - 40 },
-    place: { x: TOP.x, y: TOP.y - HOLD },
-    rest:  { x: 150, y: 66 }
-  };
-
-  var el = {};
-  ["l1", "l1i", "l2", "l2i", "elbow", "grip", "fL", "fR", "tower",
-   "h-shoulder", "h-elbow", "h-grip"].forEach(function (id) {
-    el[id] = document.getElementById(id);
-  });
-
-  // --- small maths helpers ---
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function part(t, a, b) { return clamp01((t - a) / (b - a)); }   // 0..1 progress inside [a, b]
-  function easeInOut(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
-  function mix(a, b, p) { return a + (b - a) * p; }
-  function mixPt(a, b, p) { return { x: mix(a.x, b.x, p), y: mix(a.y, b.y, p) }; }
-  function arc(a, c, b, p) { // quadratic Bézier: a smooth lift through c
-    return mixPt(mixPt(a, c, p), mixPt(c, b, p), p);
+  // --- tiny 3D maths: a frame is a rotation (3x3, row by row) and a position ---
+  function frame(r, p) { return { r: r, p: p }; }
+  function apply(f, v) {
+    var r = f.r, p = f.p;
+    return [r[0] * v[0] + r[1] * v[1] + r[2] * v[2] + p[0],
+            r[3] * v[0] + r[4] * v[1] + r[5] * v[2] + p[1],
+            r[6] * v[0] + r[7] * v[1] + r[8] * v[2] + p[2]];
   }
-  function wrapAngle(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; }
-  function deg(a) { return Math.round(a * 180 / Math.PI); }
+  function move(f, x, y, z) { return frame(f.r, apply(f, [x, y, z])); }
+  function turn(f, m) {
+    var a = f.r, o = [];
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+      o.push(a[i * 3] * m[j] + a[i * 3 + 1] * m[j + 3] + a[i * 3 + 2] * m[j + 6]);
+    }
+    return frame(o, f.p);
+  }
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }
+  function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; }
+  var LYING = rotX(Math.PI / 2);  // turns an upright cylinder so it lies along z, like a joint
 
-  // Elbow position for a wrist target ("elbow up", like a real desk arm).
-  function elbowFor(w) {
-    var dx = w.x - SHOULDER.x, dy = w.y - SHOULDER.y;
-    var d = Math.min(Math.hypot(dx, dy), L1 + L2 - 0.01);
-    var a = Math.atan2(dy, dx);
-    var b = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
-    return { x: SHOULDER.x + L1 * Math.cos(a - b), y: SHOULDER.y + L1 * Math.sin(a - b) };
+  // --- the arm, part by part ---
+  function build(t, spin) {
+    var parts = [];
+    function box(f, x, y, z, hx, hy, hz) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz] }); }
+    function cyl(f, x, y, z, radius, half, lying) {
+      var g = move(f, x, y, z);
+      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half });
+    }
+    var shoulder = 0.45 + 0.22 * Math.sin(t * 0.7);
+    var elbow = -1.72 + 0.28 * Math.sin(t * 0.9 + 1);
+    var wrist = -0.6 + 0.35 * Math.sin(t * 0.8 + 2.2);
+    var grip = 0.25 + 0.25 * Math.sin(t * 1.5);
+
+    var base = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotY(spin));
+    box(base, 0, 0.1, 0, 0.62, 0.1, 0.5);
+    cyl(base, 0, 0.36, 0, 0.36, 0.17, false);
+
+    var s = turn(move(base, 0, 0.75, 0), rotY(0.22 * Math.sin(t * 0.5)));
+    box(s, 0, -0.08, 0, 0.25, 0.2, 0.3);
+    cyl(s, 0, 0.12, 0, 0.25, 0.38, true);
+
+    var upper = turn(move(s, 0, 0.12, 0), rotZ(shoulder));
+    box(upper, 0, 0.65, 0, 0.14, 0.5, 0.17);
+    cyl(upper, 0, 1.3, 0, 0.23, 0.34, true);
+
+    var fore = turn(move(upper, 0, 1.3, 0), rotZ(elbow));
+    box(fore, 0, 0.58, 0, 0.12, 0.45, 0.15);
+    cyl(fore, 0, 1.1, 0, 0.18, 0.27, true);
+
+    var hand = turn(move(fore, 0, 1.1, 0), rotZ(wrist));
+    box(hand, 0, 0.24, 0, 0.3, 0.1, 0.18);
+    box(hand, -0.23, 0.62, 0, 0.07, 0.3, 0.13);                       // fixed finger
+    box(turn(move(hand, 0.23, 0.32, 0), rotZ(-grip)), 0, 0.3, 0, 0.07, 0.3, 0.13); // moving finger
+    return parts;
   }
 
-  // --- the blocks ---
-  var blocks = [];
-  function addBlock(x, y, w, layer, isNew) {
-    var r = document.createElementNS(NS, "rect");
-    r.setAttribute("class", isNew ? "block new" : "block");
-    r.setAttribute("x", -w / 2); r.setAttribute("y", -LH / 2);
-    r.setAttribute("width", w); r.setAttribute("height", LH);
-    r.setAttribute("rx", 1.5);
-    el.tower.appendChild(r);
-    blocks.push({ el: r, x0: x, y0: y, x: x, y: y, a: 0, w: w, h: LH, layer: layer, isNew: isNew,
-                  vx: 0, vy: 0, va: 0, free: false, still: layer < STUMP, touch: false });
+  // --- which part does the ray (from the eye, straight ahead) hit first? ---
+  // Everything is first turned into the eye's view, so every ray simply runs along -z.
+  var view = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotX(TILT));
+  function toView(part) {
+    var r = turn(view, part.f.r).r, p = apply(view, [part.f.p[0] - MID.x, part.f.p[1] - MID.y, part.f.p[2]]);
+    part.r = r; part.p = p;
+    // Ray direction (0, 0, -1) in the part's own axes.
+    part.d = [-r[6], -r[7], -r[8]];
+    var reach = part.h ? Math.hypot(part.h[0], part.h[1], part.h[2]) : Math.hypot(part.radius, part.half);
+    part.reach2 = reach * reach;
   }
-  for (var i = 0; i < LAYERS; i++) {
-    var cx = TX + off(i), cy = FLOOR - i * LH - LH / 2;
-    if (i % 2 === 0) addBlock(cx, cy, BW, i, false);
-    else [-16.5, 0, 16.5].forEach(function (d) { addBlock(cx + d, cy, EW, i, false); });
+  var hit = { t: 0, n: [0, 0, 0] };
+  function boxHit(o, d, h) {
+    var near = -Infinity, far = Infinity, axis = 0;
+    for (var i = 0; i < 3; i++) {
+      if (Math.abs(d[i]) < 1e-9) { if (Math.abs(o[i]) > h[i]) return false; continue; }
+      var a = (-h[i] - o[i]) / d[i], b = (h[i] - o[i]) / d[i];
+      if (a > b) { var c = a; a = b; b = c; }
+      if (a > near) { near = a; axis = i; }
+      if (b < far) far = b;
+      if (near > far) return false;
+    }
+    hit.t = near; hit.n = [0, 0, 0]; hit.n[axis] = d[axis] > 0 ? -1 : 1;
+    return true;
   }
-  addBlock(TOP.x, TOP.y, BW, LAYERS, true);
-  var extra = blocks[blocks.length - 1];
-  var upper = blocks.filter(function (b) { return b.layer >= STUMP; });
+  function cylHit(o, d, radius, half) { // axis along y
+    var a = d[0] * d[0] + d[2] * d[2], best = Infinity, n = null, t, y;
+    if (a > 1e-9) {
+      var b = o[0] * d[0] + o[2] * d[2], c = o[0] * o[0] + o[2] * o[2] - radius * radius;
+      var q = b * b - a * c;
+      if (q < 0) return false;
+      t = (-b - Math.sqrt(q)) / a; y = o[1] + t * d[1];
+      if (Math.abs(y) <= half) { best = t; n = [(o[0] + t * d[0]) / radius, 0, (o[2] + t * d[2]) / radius]; }
+    }
+    if (Math.abs(d[1]) > 1e-9) {
+      var side = d[1] > 0 ? -1 : 1;
+      t = (side * half - o[1]) / d[1];
+      var x = o[0] + t * d[0], z = o[2] + t * d[2];
+      if (t < best && x * x + z * z <= radius * radius) { best = t; n = [0, side, 0]; }
+    }
+    if (!n) return false;
+    hit.t = best; hit.n = n;
+    return true;
+  }
 
-  // Half width and half height of a turned block's bounding box.
-  function extents(b) {
-    var c = Math.abs(Math.cos(b.a)), s = Math.abs(Math.sin(b.a));
-    b.ex = b.w / 2 * c + b.h / 2 * s;
-    b.ey = b.w / 2 * s + b.h / 2 * c;
+  // --- light ---
+  var LIGHT = [-0.5, 0.7, 0.51];
+  function brightness(part, n) {
+    var r = part.r;
+    var l = (r[0] * n[0] + r[1] * n[1] + r[2] * n[2]) * LIGHT[0] +
+            (r[3] * n[0] + r[4] * n[1] + r[5] * n[2]) * LIGHT[1] +
+            (r[6] * n[0] + r[7] * n[1] + r[8] * n[2]) * LIGHT[2];
+    return Math.max(0, Math.min(1, 0.5 + 0.5 * l));
   }
-  blocks.forEach(extents);
 
-  // The tower above the stump rocks and falls as one piece, around the corner of the
-  // layer it stands on, then breaks into single blocks.
-  var theta = 0, omega = 0, broken = false;
-  function pivot() {
-    return { x: TX + off(STUMP) + (theta >= 0 ? BW / 2 : -BW / 2), y: FLOOR - STUMP * LH };
-  }
-  function placeRigid() {
-    var p = pivot(), c = Math.cos(theta), s = Math.sin(theta);
-    upper.forEach(function (b) {
-      var rx = b.x0 - p.x, ry = b.y0 - p.y;
-      b.x = p.x + rx * c - ry * s;
-      b.y = p.y + rx * s + ry * c;
-      b.a = theta;
+  // --- drawing: each digit in each shade of gray is painted once and then only copied ---
+  var SHADES = ["#0e0e10", "#1b1c1e", "#2a2b2e", "#3b3d40", "#505256", "#686b6f"];
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // mixes 0s and 1s evenly
+  var atlas = document.createElement("canvas"), cw = 0, ch = 0, width = 0;
+  function resize() {
+    var w = button.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (!w) return;
+    width = w;
+    cw = Math.max(1, Math.round(w * dpr / COLS)); ch = Math.round(cw * CELL);
+    canvas.width = cw * COLS; canvas.height = ch * ROWS;
+    atlas.width = cw * 2; atlas.height = ch * SHADES.length;
+    var a = atlas.getContext("2d");
+    a.font = "500 " + Math.round(ch * 0.98) + "px 'Spline Sans Mono', ui-monospace, Menlo, monospace";
+    a.textAlign = "center"; a.textBaseline = "middle";
+    SHADES.forEach(function (color, i) {
+      a.fillStyle = color;
+      a.fillText("0", cw * 0.5, ch * (i + 0.54), cw * 1.1);
+      a.fillText("1", cw * 1.5, ch * (i + 0.54), cw * 1.1);
     });
   }
-  function breakApart() {
-    broken = true;
-    var p = pivot();
-    upper.forEach(function (b) {
-      b.free = true;
-      b.vx = -omega * (b.y - p.y) + 14 * SCATTER * (rand() - 0.3);
-      b.vy = omega * (b.x - p.x) - 8 * SCATTER * rand();
-      b.va = omega * (0.8 + 0.4 * SCATTER * rand());
-    });
-  }
 
-  var G = 1400, DT = 1 / 120;
-  function stepFree(b) {
-    var wasBottom = b.y + b.ey;
-    b.vy += G * DT;
-    b.x += b.vx * DT; b.y += b.vy * DT; b.a += b.va * DT;
-    extents(b);
-    // The floor, or the top of a block below that is lying or standing still,
-    // but only one this block was above a moment ago (so overlapping blocks don't pop up).
-    var ground = FLOOR;
-    blocks.forEach(function (o) {
-      if (o === b || !(o.still || o.touch) || o.y <= b.y) return;
-      var top = o.y - o.ey;
-      if (wasBottom > top + 2) return;
-      if (Math.abs(b.x - o.x) < b.ex + o.ex - 3) ground = Math.min(ground, top);
-    });
-    b.touch = b.y + b.ey >= ground;
-    if (b.touch) {
-      b.y = ground - b.ey;
-      b.vy = b.vy > 60 ? -b.vy * 0.15 : 0;
-      b.vx *= Math.max(0, 1 - 6 * DT);
-      b.va *= 0.8;
-      // Tip over onto a flat side.
-      var flat = Math.round(b.a / (b.w > 30 ? Math.PI : Math.PI / 2)) * (b.w > 30 ? Math.PI : Math.PI / 2);
-      b.a += (flat - b.a) * Math.min(1, 8 * DT);
-      if (Math.abs(b.vx) < 4 && b.vy === 0 && Math.abs(flat - b.a) < 0.01) {
-        b.a = flat; b.free = false; b.still = true; extents(b);
+  var seenPart = new Int8Array(COLS * ROWS), depth = new Float64Array(COLS * ROWS), light = new Float64Array(COLS * ROWS);
+  function draw(t, spin) {
+    if (!cw) return;
+    var parts = build(t, spin);
+    parts.forEach(toView);
+    // First look: which part does every cell see, how far away and how bright?
+    for (var row = 0, i = 0; row < ROWS; row++) {
+      var y = (ROWS / 2 - row - 0.5) * CELL / UNIT;
+      for (var col = 0; col < COLS; col++, i++) {
+        var x = (col + 0.5 - COLS / 2) / UNIT, first = Infinity;
+        seenPart[i] = -1;
+        for (var k = 0; k < parts.length; k++) {
+          var part = parts[k], r = part.r, dx = x - part.p[0], dy = y - part.p[1], dz = 10 - part.p[2];
+          if (dx * dx + dy * dy > part.reach2) continue; // the ray passes this part by
+          var o = [r[0] * dx + r[3] * dy + r[6] * dz,
+                   r[1] * dx + r[4] * dy + r[7] * dz,
+                   r[2] * dx + r[5] * dy + r[8] * dz];
+          var ok = part.h ? boxHit(o, part.d, part.h) : cylHit(o, part.d, part.radius, part.half);
+          if (ok && hit.t < first) { first = hit.t; seenPart[i] = k; light[i] = brightness(part, hit.n); }
+        }
+        depth[i] = first;
       }
     }
-    if (b.x + b.ex > RIGHT) { b.x = RIGHT - b.ex; b.vx = -Math.abs(b.vx) * 0.3; }
-  }
-
-  var simT = 0;
-  function stepSim(t) {
-    if (t < WOBBLE) return;
-    if (t < TIP) {
-      // Rocking back and forth, a bit more each time: three swings in one second.
-      var s = part(t, WOBBLE, TIP), A = 0.006 + ROCK * s;
-      theta = A * Math.sin(6 * Math.PI * s);
-      omega = ROCK * Math.sin(6 * Math.PI * s) + A * 6 * Math.PI * Math.cos(6 * Math.PI * s);
-      placeRigid();
-    } else if (!broken) {
-      omega += PULL * Math.sin(theta + 0.05) * DT;
-      theta += omega * DT;
-      placeRigid();
-      if (theta > BREAK) breakApart();
-    } else {
-      upper.forEach(function (b) { if (b.free) stepFree(b); });
+    // Then draw. A cell on the rim of a part (its neighbour sees something clearly behind it) is outline.
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (row = 0, i = 0; row < ROWS; row++) {
+      for (col = 0; col < COLS; col++, i++) {
+        if (seenPart[i] < 0) continue;
+        var near = depth[i] + 0.12, rim = false;
+        if (col === 0 || col === COLS - 1 || row === 0 || row === ROWS - 1) rim = true;
+        else [i - 1, i + 1, i - COLS, i + COLS].forEach(function (j) {
+          if (seenPart[j] !== seenPart[i] && depth[j] > near) rim = true;
+        });
+        var one = !rim && light[i] * 16 > BAYER[(row % 4) * 4 + col % 4] + 0.5 ? 1 : 0;
+        var shade = rim ? 0 : 1 + Math.min(SHADES.length - 2, Math.floor(light[i] * (SHADES.length - 1)));
+        ctx.drawImage(atlas, one * cw, shade * ch, cw, ch, col * cw, row * ch, cw, ch);
+      }
     }
   }
-  function advance(t) {
-    while (simT + DT <= t) { stepSim(simT); simT += DT; }
-  }
 
-  function drawBlocks() {
-    blocks.forEach(function (b) {
-      b.el.setAttribute("transform", "translate(" + b.x.toFixed(2) + " " + b.y.toFixed(2) + ") rotate(" + (b.a * 180 / Math.PI).toFixed(2) + ")");
-    });
-  }
-
-  // --- the arm ---
-  function pose(t) {
-    var wrist, grip = OPEN;
-    if (t < 0.8)       wrist = mixPt(P.away, P.above, easeInOut(part(t, 0, 0.8)));
-    else if (t < 1.15) wrist = mixPt(P.above, P.pick, easeInOut(part(t, 0.8, 1.15)));
-    else if (t < 1.4)  wrist = P.pick;
-    else if (t < 2.5)  wrist = arc(P.pick, P.lift, P.over, easeInOut(part(t, 1.4, 2.5)));
-    else if (t < PLACED) wrist = mixPt(P.over, P.place, easeInOut(part(t, 2.5, PLACED)));
-    else if (t < 3.05) wrist = P.place;
-    else               wrist = mixPt(P.place, P.rest, easeInOut(part(t, 3.05, 3.9)));
-
-    if (t >= 1.15) grip = mix(OPEN, SHUT, part(t, 1.15, 1.4));   // close on the block
-    if (t >= PLACED) grip = mix(SHUT, OPEN, part(t, PLACED, 3.05)); // let go
-    return { wrist: wrist, grip: grip };
-  }
-
-  function setLine(line, a, b) {
-    line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
-    line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
-  }
-
-  function drawArm(e, w, grip) {
-    setLine(el.l1, SHOULDER, e); setLine(el.l1i, SHOULDER, e);
-    setLine(el.l2, e, w);        setLine(el.l2i, e, w);
-    el.elbow.setAttribute("cx", e.x); el.elbow.setAttribute("cy", e.y);
-    el["h-shoulder"].setAttribute("cx", e.x); el["h-shoulder"].setAttribute("cy", e.y);
-    el.grip.setAttribute("transform", "translate(" + w.x + " " + w.y + ")");
-    el.fL.setAttribute("transform", "translate(" + -grip + " 0)");
-    el.fR.setAttribute("transform", "translate(" + grip + " 0)");
-  }
-
-  function draw(t) {
-    var s = pose(t);
-    drawArm(elbowFor(s.wrist), s.wrist, s.grip);
-    advance(t);
-    // The extra block: on the floor, then carried, then part of the tower.
-    if (t < 1.4)         { extra.x = HOME.x; extra.y = HOME.y; }
-    else if (t < PLACED) { extra.x = s.wrist.x; extra.y = s.wrist.y + HOLD; }
-    else if (t < WOBBLE) { extra.x = TOP.x; extra.y = TOP.y; }
-    drawBlocks();
-  }
-
-  // People who asked their system for less motion get no show and no animated gripper.
+  // --- time: only runs while the arm is on screen and not paused ---
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // --- the arm is yours: three degrees of freedom ---
-  // a1: shoulder angle (absolute), a2: elbow angle (relative to the upper arm), grip: finger gap.
-  var live = false, a1 = 0, a2 = 0, grip = OPEN, gripTo = OPEN, gripFrame = 0;
-
-  function joints(n1, n2) {
-    var e = { x: SHOULDER.x + L1 * Math.cos(n1), y: SHOULDER.y + L1 * Math.sin(n1) };
-    var w = { x: e.x + L2 * Math.cos(n1 + n2), y: e.y + L2 * Math.sin(n1 + n2) };
-    return { e: e, w: w };
+  var t = 0, turned = 0, last = 0, raf = 0, seen = true, paused = calm, drag = null;
+  // It swings from side to side; dragging adds a turn on top.
+  function paint() { draw(t, 0.05 + 0.45 * Math.sin(t * 0.4) + turned); }
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (last && now - last < 1000 / FPS - 2) return;
+    var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+    last = now;
+    t += dt;
+    paint();
   }
-  // Keep the arm above the floor (fingers included) and not folded onto itself. Upwards and sideways
-  // it may reach over the text around it; the stage sits on top of the page for that.
-  function allowed(j, n2) {
-    return Math.abs(n2) <= 2.6 && j.e.y <= FLOOR - 16 && j.w.y <= FLOOR - 40;
-  }
-  function setAngles(n1, n2) {
-    n1 = wrapAngle(n1); n2 = wrapAngle(n2);
-    if (!allowed(joints(n1, n2), n2)) return;
-    a1 = n1; a2 = n2;
-    drawLive();
-  }
-  function drawLive() {
-    var j = joints(a1, a2);
-    drawArm(j.e, j.w, grip);
-    el["h-shoulder"].setAttribute("aria-valuenow", deg(-a1));
-    el["h-elbow"].setAttribute("aria-valuenow", deg(-a2));
-  }
-  function setGrip(open) {
-    gripTo = open ? OPEN : CLOSED;
-    el["h-grip"].setAttribute("aria-checked", open ? "true" : "false");
-    el["h-grip"].setAttribute("aria-label", open ? "Gripper open" : "Gripper closed");
-    if (calm) { grip = gripTo; drawLive(); return; }
-    if (!gripFrame) gripFrame = requestAnimationFrame(stepGrip);
-  }
-  function stepGrip() {
-    grip += (gripTo - grip) * 0.22;
-    if (Math.abs(gripTo - grip) < 0.3) { grip = gripTo; gripFrame = 0; }
-    else gripFrame = requestAnimationFrame(stepGrip);
-    drawLive();
+  function update() {
+    var run = seen && !paused;
+    if (run && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+    button.setAttribute("aria-pressed", paused ? "true" : "false");
   }
 
-  function goLive() {
-    if (live) return;
-    live = true;
-    var e = elbowFor(P.rest);
-    a1 = Math.atan2(e.y - SHOULDER.y, e.x - SHOULDER.x);
-    a2 = wrapAngle(Math.atan2(P.rest.y - e.y, P.rest.x - e.x) - a1);
-    grip = gripTo = OPEN;
-    drawLive();
-    ["h-shoulder", "h-elbow", "h-grip"].forEach(function (id) { el[id].setAttribute("tabindex", "0"); });
-    if (stage) stage.classList.add("live");
-  }
-
-  // Pointer position in the drawing's own coordinates.
-  function svgPoint(ev) {
-    var m = svg.getScreenCTM().inverse();
-    return { x: m.a * ev.clientX + m.c * ev.clientY + m.e, y: m.b * ev.clientX + m.d * ev.clientY + m.f };
-  }
-
-  var drag = null; // { which, id, from, moved }
-  function down(which) {
-    return function (ev) {
-      if (ev.button > 0) return;
-      ev.preventDefault();
-      skip(); goLive();
-      drag = { which: which, id: ev.pointerId, from: svgPoint(ev), moved: false };
-      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (err) { /* old browsers */ }
-    };
-  }
-  function move(ev) {
+  button.addEventListener("pointerdown", function (ev) {
+    if (ev.button > 0) return;
+    drag = { id: ev.pointerId, x: ev.clientX, turned: turned, moved: false };
+    try { button.setPointerCapture(ev.pointerId); } catch (err) { /* old browsers */ }
+  });
+  button.addEventListener("pointermove", function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    var p = svgPoint(ev);
-    if (Math.hypot(p.x - drag.from.x, p.y - drag.from.y) > 3) drag.moved = true;
-    if (drag.which === "shoulder") {
-      setAngles(Math.atan2(p.y - SHOULDER.y, p.x - SHOULDER.x), a2);
-    } else if (drag.which === "elbow") {
-      var e = joints(a1, a2).e;
-      setAngles(a1, Math.atan2(p.y - e.y, p.x - e.x) - a1);
-    }
-  }
-  function up(ev) {
+    var d = ev.clientX - drag.x;
+    if (Math.abs(d) > 4) drag.moved = true;
+    if (drag.moved) { turned = drag.turned + d * 0.012; if (!raf) paint(); }
+  });
+  var swallow = false; // a drag ends with a click too; that one must not pause
+  function release(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    if (drag.which === "grip" && !drag.moved) setGrip(gripTo !== OPEN);
+    swallow = drag.moved;
     drag = null;
   }
-  [["h-shoulder", "shoulder"], ["h-elbow", "elbow"], ["h-grip", "grip"]].forEach(function (h) {
-    var node = el[h[0]];
-    node.addEventListener("pointerdown", down(h[1]));
-    node.addEventListener("pointermove", move);
-    node.addEventListener("pointerup", up);
-    node.addEventListener("pointercancel", up);
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", function (ev) { release(ev); swallow = false; });
+  button.addEventListener("click", function (ev) {
+    if (swallow && ev.detail) { swallow = false; return; }
+    paused = !paused;
+    update();
   });
 
-  // Keyboard: arrows turn the focused joint by 5°, Enter or Space opens/closes the gripper.
-  var STEP = 5 * Math.PI / 180;
-  function keys(which) {
-    return function (ev) {
-      var k = ev.key, d = 0;
-      if (which === "grip") {
-        if (k !== "Enter" && k !== " ") return;
-        ev.preventDefault(); setGrip(gripTo !== OPEN); return;
-      }
-      if (k === "ArrowUp" || k === "ArrowRight") d = -STEP;      // up = counter-clockwise on screen
-      else if (k === "ArrowDown" || k === "ArrowLeft") d = STEP;
-      else return;
-      ev.preventDefault();
-      if (which === "shoulder") setAngles(a1 + d, a2); else setAngles(a1, a2 + d);
-    };
+  resize();
+  paint();
+  // The digits' own font may arrive a moment later.
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load("500 12px 'Spline Sans Mono'").then(function () { resize(); paint(); }, function () {});
   }
-  el["h-shoulder"].addEventListener("keydown", keys("shoulder"));
-  el["h-elbow"].addEventListener("keydown", keys("elbow"));
-  el["h-grip"].addEventListener("keydown", keys("grip"));
-
-  // --- the show ---
-  // Our own clock: it only moves while frames are actually drawn, and never jumps more
-  // than 1/20 s per frame. So if the page loads in a background tab (a link opened from
-  // a chat app, say), the show waits instead of being over before anyone looks.
-  var SPEED = 0.85;                  // the show runs a bit slower than real time: about 9.4 s
-  var t = 0, last = 0, frame = 0, started = false, finished = false;
-  function tick(now) {
-    if (last) t += Math.min((now - last) / 1000, 0.05) * SPEED;
-    last = now;
-    draw(Math.min(t, END));
-    if (t < END) frame = requestAnimationFrame(tick);
-    else { frame = 0; finished = true; goLive(); }
+  window.addEventListener("resize", function () {
+    if (button.clientWidth !== width) { resize(); paint(); }
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      update();
+    }).observe(button);
   }
-  function play() {
-    if (started || finished) return;
-    started = true;
-    frame = requestAnimationFrame(tick);
-  }
-  function skip() {
-    if (finished) return;
-    cancelAnimationFrame(frame);
-    frame = 0; finished = true;
-    draw(END);
-    goLive();
-  }
-
-  if (calm) { finished = true; draw(END); goLive(); return; }
-
-  draw(0); // start pose: tower standing, the extra block on the floor, arm swung away
-
-  // Start only once the scene is actually on screen (half of it at least).
-  if (!("IntersectionObserver" in window)) play();
-  else {
-    var seen = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { seen.disconnect(); play(); }
-    }, { threshold: 0.5 });
-    seen.observe(svg);
-  }
-
-  // Plays once per visit. Click anywhere (or Esc) jumps to the end.
-  document.addEventListener("click", skip);
-  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") skip(); });
+  update();
 })();

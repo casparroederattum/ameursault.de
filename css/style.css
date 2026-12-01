@@ -1,4 +1,4 @@
-/* ameursault.de: warm light grey, soft black, one orange. Fonts as in the LauzHack project. */
+/* ameursault.de: a calm grey interface with soft black, no other colour. Fonts as in the LauzHack project. */
 
 /* Three self-hosted fonts (OFL, from github.com/google/fonts), trimmed to the weights we use. */
 @font-face {
@@ -21,11 +21,11 @@
 }
 
 :root {
-  --paper: #f2f1ee;   /* white with a small grey tint */
-  --card: #fbfbfa;    /* cards sit a touch lighter than the page */
+  --paper: #c9cacc;   /* the grey of the page */
+  --card: #d5d6d8;    /* cards sit a touch lighter than the page */
   --ink: #1d1d1f;     /* text: soft black, never pure #000 */
-  --line: rgba(29, 29, 31, 0.18);
-  --orange: #ff5a1f;  /* the one accent: dots, hover, the robot's LED */
+  --line: rgba(29, 29, 31, 0.24);
+  --accent: #46484c;  /* dark grey accent: dots, arrows, hover */
 
   --head: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --text: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
@@ -56,10 +56,10 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--head); letter-spacing: -0.02em; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-a:hover { color: var(--orange); }
+a:hover { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 button { font: inherit; color: inherit; }
-::selection { background: var(--orange); color: #fff; }
+::selection { background: var(--accent); color: var(--paper); }
 
 /* Small uppercase mono text: labels, tags, buttons, dates. */
 .label, .tags li, .more, .button, .links a, .posts time, .sheet-links a, .back {
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; }
 }
 .hero { padding-top: 96px; }
 
-/* Section header: a seat (ring) on the left, the label, and an orange oar blade at the right.
+/* Section header: a seat (ring) on the left, the label, and an oar blade at the right.
    No lines any more, only the dots from the linocut. */
 .oar {
   position: relative;
@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; }
   position: absolute; top: 50%; right: 0;
   width: 22px; height: 8px; margin-top: -4px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--accent);
 }
 .seat {
   position: absolute; z-index: 1;
@@ -129,14 +129,14 @@ button { font: inherit; color: inherit; }
   .seat::after {
     content: ""; position: absolute; top: 50%; right: calc(100% + 56px);
     width: 22px; height: 8px; margin-top: -4px;
-    border-radius: 50%; background: var(--orange);
+    border-radius: 50%; background: var(--accent);
   }
 }
 
-/* The section you are reading: its seat fills orange. */
-.sec.is-here .seat { background: var(--orange); border-color: var(--orange); transform: scale(1.1); }
+/* The section you are reading: its seat fills in. */
+.sec.is-here .seat { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
 @media (hover: hover) {
-  .oar:hover .seat { background: var(--orange); border-color: var(--orange); }
+  .oar:hover .seat { background: var(--accent); border-color: var(--accent); }
 }
 
 /* ---------- hero ---------- */
@@ -166,28 +166,11 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- robot-arm stage ---------- */
-/* z-index: the arm may swing over the text around it and stays on top. */
-.stage { position: relative; z-index: 2; margin: 0; max-width: 420px; }
-.stage svg { width: 100%; height: auto; overflow: visible; }
-.stage .line { fill: none; stroke: var(--ink); stroke-width: 2; }
-.stage .part { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
-.stage .led { fill: var(--orange); }
-/* Jenga blocks; the one the arm adds is orange. */
-.stage .block { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
-.stage .block.new { fill: var(--orange); }
-.stage .link { stroke: var(--ink); stroke-width: 12; stroke-linecap: round; }
-.stage .link-in { stroke: var(--paper); stroke-width: 7.4; stroke-linecap: round; }
-.stage .joint { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
-.stage .palm { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
-.stage .finger { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-/* Once the show is over the arm is yours: orange joints can be dragged, the fingers tapped. */
-.stage .handle { fill: transparent; pointer-events: none; outline: none; }
-.stage.live .handle { pointer-events: all; cursor: grab; touch-action: none; }
-.stage.live .handle:active { cursor: grabbing; }
-.stage.live #h-grip { cursor: pointer; }
-.stage .joint.dof { transition: fill 0.4s; }
-.stage.live .joint.dof { fill: var(--orange); }
-.stage .handle:focus-visible { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 4 3; }
+.stage { margin: 0; max-width: 420px; }
+html:not(.js) .stage { display: none; }
+.arm { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.arm:active { cursor: grabbing; }
+.arm canvas { display: block; width: 100%; height: auto; }
 
 /* ---------- section headings ---------- */
 h2 {
@@ -198,14 +181,14 @@ h2 {
 }
 
 /* ---------- projects ---------- */
-/* Group names inside Projects ("Computer Vision", "More projects"), with an orange dot. */
+/* Group names inside Projects ("Computer Vision", "More projects"), with a dot. */
 .group {
   display: flex; align-items: center; gap: 10px;
   margin: 0 0 16px;
   font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
   letter-spacing: 0.08em; text-transform: uppercase;
 }
-.group::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+.group::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .cards + .group { margin-top: 48px; }
 .cards {
   display: grid;
@@ -234,7 +217,7 @@ h2 {
 .card:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 .card p { margin: 0; font-size: 1.05rem; line-height: 1.45; }
 .card .more { margin-top: auto; align-self: flex-end; font-size: 0.66rem; }
-.card .more::after { content: " →"; color: var(--orange); }
+.card .more::after { content: " →"; color: var(--accent); }
 /* Cover picture: edge to edge at the top of the card. */
 .card .cover {
   display: block;
@@ -246,7 +229,7 @@ h2 {
 }
 @media (hover: hover) {
   .card:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(29, 29, 31, 0.45); }
-  .card:hover h4 { color: var(--orange); }
+  .card:hover h4 { color: var(--accent); }
 }
 
 /* "More projects": small ovals with just the name; they open the same overlay. */
@@ -261,8 +244,8 @@ h2 {
   cursor: pointer;
   transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
 }
-.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
-.pill::after { content: "→"; font-family: var(--mono); font-size: 0.8rem; color: var(--orange); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.pill::after { content: "→"; font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
 .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (hover: hover) {
   .pill:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 8px 22px -16px rgba(29, 29, 31, 0.45); }
@@ -279,14 +262,14 @@ h2 {
   background: var(--card);
   box-shadow: 0 30px 80px -30px rgba(29, 29, 31, 0.5);
 }
-.sheet::backdrop { background: rgba(242, 241, 238, 0.8); backdrop-filter: blur(3px); }
+.sheet::backdrop { background: rgba(201, 202, 204, 0.8); backdrop-filter: blur(3px); }
 .sheet-in { position: relative; padding: 36px 28px 28px; }
 .sheet h3 { font-size: clamp(1.8rem, 6vw, 2.5rem); font-weight: 700; line-height: 1.05; margin: 0 48px 20px 0; }
 .sheet p { font-size: 1.1rem; }
 .sheet-links a { font-size: 0.78rem; margin-right: 20px; }
 /* Pictures in the overlay. A wide film strip keeps a readable height and scrolls sideways. */
 .shot { margin: 8px 0 26px; }
-.shot-box { overflow-x: auto; border: 1px solid var(--line); background: #fff; }
+.shot-box { overflow-x: auto; border: 1px solid var(--line); background: var(--card); }
 /* The right edge fades out while there is more to scroll to. */
 .shot-box.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
 .shot-box:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -297,7 +280,7 @@ h2 {
 .shot figcaption { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
 .shot figcaption::before {
   content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
-  border-radius: 50%; background: var(--orange); vertical-align: 0.1em;
+  border-radius: 50%; background: var(--accent); vertical-align: 0.1em;
 }
 .close {
   position: absolute; top: 8px; right: 8px;
@@ -305,7 +288,7 @@ h2 {
   border: 0; background: none;
   font-size: 2rem; line-height: 1; cursor: pointer;
 }
-.close:hover { color: var(--orange); }
+.close:hover { color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .sheet[open] { animation: sheet-in 0.3s var(--ease); }
   @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
@@ -326,10 +309,10 @@ h2 {
 .article-text { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; }
 .article-meta { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .article-title { font-family: var(--head); font-weight: 700; font-size: clamp(1.3rem, 3.4vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; }
-.article-more { align-self: flex-end; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); }
+.article-more { align-self: flex-end; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 @media (hover: hover) {
   .article:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(29, 29, 31, 0.45); }
-  .article:hover .article-title { color: var(--orange); }
+  .article:hover .article-title { color: var(--accent); }
 }
 .posts li { border-bottom: 1px solid var(--line); padding: 16px 0; }
 .posts a { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; text-decoration: none; }
@@ -339,19 +322,19 @@ h2 {
 .finds a { display: inline; gap: 0; } /* undo the post-list link grid */
 .finds .find-item { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 22px; align-items: start; padding: 22px 0; }
 .finds .find-item > .find:first-child { grid-column: 1 / -1; } /* no picture: the text takes the whole row */
-.finds .find-pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.finds .find-pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
 .finds .find-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 0.4s var(--ease); }
 .finds .find { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.finds .kind { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange); }
+.finds .kind { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .finds .find-title { font-family: var(--head); font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; line-height: 1.25; text-decoration: none; }
 .finds .find-by { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
 .finds .find-note { margin: 4px 0 0; font-size: 1rem; line-height: 1.5; }
 .finds .find-more a { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-decoration: none; border-bottom: 1px solid var(--ink); padding: 6px 0 2px; }
-.finds .find-credit { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.04em; opacity: 0.65; }
+.finds .find-credit { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.04em; opacity: 0.8; }
 @media (hover: hover) {
-  .finds .find-title:hover, .finds .find-item:has(.find-pic:hover) .find-title { color: var(--orange); }
+  .finds .find-title:hover, .finds .find-item:has(.find-pic:hover) .find-title { color: var(--accent); }
   .finds .find-pic:hover img { transform: scale(1.03); }
-  .finds .find-more a:hover { border-color: var(--orange); }
+  .finds .find-more a:hover { border-color: var(--accent); }
 }
 @media (max-width: 599px) { .finds .find-item { grid-template-columns: 1fr; gap: 14px; } }
 .button {
@@ -373,7 +356,7 @@ h2 {
   text-decoration: none;
   border-bottom: 1px solid var(--ink);
 }
-.links a:hover { border-color: var(--orange); }
+.links a:hover { border-color: var(--accent); }
 
 /* ---------- footer ---------- */
 .foot { padding-bottom: 96px; }
@@ -401,11 +384,11 @@ h2 {
 }
 .reading-title { font-family: var(--head); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.1; }
 .reading-sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.reading-sub::after { content: " →"; color: var(--orange); }
-.reading-title:only-child::after { content: " →"; color: var(--orange); } /* no subtitle: the arrow goes on the title */
+.reading-sub::after { content: " →"; color: var(--accent); }
+.reading-title:only-child::after { content: " →"; color: var(--accent); } /* no subtitle: the arrow goes on the title */
 @media (hover: hover) {
   .reading-link:hover { border-color: var(--ink); transform: translateY(-3px); }
-  .reading-link:hover .reading-title { color: var(--orange); }
+  .reading-link:hover .reading-title { color: var(--accent); }
 }
 
 /* Reading list page: two columns of books, cover on top. */
@@ -431,4 +414,4 @@ h2 {
 .legal p, .legal li { font-size: 1.05rem; }
 .legal ul { list-style: disc; padding-left: 1.2em; margin-bottom: 1em; }
 .back { font-size: 0.75rem; }
-.todo { background: none; color: var(--ink); border: 1px dashed var(--orange); padding: 0 4px; }
+.todo { background: none; color: var(--ink); border: 1px dashed var(--accent); padding: 0 4px; }
