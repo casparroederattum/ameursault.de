@@ -237,10 +237,14 @@
 
   resize();
   paint();
-  // The digits' own font may arrive a moment later.
-  if (document.fonts && document.fonts.load) {
+  // The digits' own font may arrive a moment later. Asked again once everything has loaded:
+  // on a first visit the browser may not know the font yet when this script starts.
+  function digitFont() {
+    if (!document.fonts || !document.fonts.load) return;
     document.fonts.load("500 12px 'Spline Sans Mono'").then(function () { resize(); paint(); }, function () {});
   }
+  digitFont();
+  window.addEventListener("load", digitFont);
   window.addEventListener("resize", function () {
     if (button.clientWidth !== width) { resize(); paint(); }
   });
