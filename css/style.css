@@ -1,11 +1,19 @@
-/* ameursault.de: a calm grey interface with soft black, no other colour. Set in JetBrains Mono. */
+/* ameursault.de: a calm grey interface with soft black, no other colour. Set in JetBrains Mono,
+   the name in a narrow old-style serif. */
 
-/* JetBrains Mono (the IntelliJ font) for everything, self-hosted (OFL, from
+/* JetBrains Mono (the IntelliJ font) for all text, self-hosted (OFL, from
    github.com/google/fonts), trimmed to what we use, without its code ligatures. */
 @font-face {
   font-family: "JetBrains Mono";
   src: url("../fonts/jetbrains-mono.woff2") format("woff2");
   font-weight: 400 700;
+  font-display: swap;
+}
+/* The name only: Newsreader (OFL), narrowed to 84 % to look like the old Apple Garamond,
+   which is not free to use on a website. */
+@font-face {
+  font-family: "Newsreader Narrow";
+  src: url("../fonts/newsreader-narrow.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -108,11 +116,11 @@ button { font: inherit; color: inherit; }
 /* ---------- hero ---------- */
 .hero-grid { display: grid; gap: 24px; }
 .name {
-  font-weight: 500;
-  font-size: clamp(2.1rem, 10vw, 4.2rem);
+  font-family: "Newsreader Narrow", Garamond, Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.9rem, 14vw, 5.4rem);
   line-height: 1.05;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
