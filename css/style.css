@@ -291,6 +291,9 @@ h2 {
 .shot-box.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
 .shot-box:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .shot img { display: block; height: 150px; width: auto; max-width: none; }
+/* An ordinary photo: whole, medium size, no scrolling. */
+.shot.photo { max-width: 400px; }
+.shot.photo img { width: 100%; height: auto; }
 .shot figcaption { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
 .shot figcaption::before {
   content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;

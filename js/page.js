@@ -61,7 +61,7 @@
     (p.more || []).forEach(function (s) { body.appendChild(make("p", null, s)); });
     // Pictures inside the overlay are only created (and downloaded) when it opens.
     (p.gallery || []).forEach(function (g) {
-      var fig = make("figure", "shot");
+      var fig = make("figure", g.photo ? "shot photo" : "shot"); // photo: shown whole, not as a film strip
       var box = make("div", "shot-box");  // scrolls sideways if the picture is wider than the sheet
       box.tabIndex = 0;
       box.setAttribute("role", "region");
