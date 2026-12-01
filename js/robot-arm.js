@@ -2,7 +2,8 @@
 // For every character cell we shoot one ray into a small scene of boxes and cylinders, take
 // the surface it hits first and ask how much light falls on it: bright spots become a light 1,
 // dark spots a heavy 0, and so do the outlines. The arm swings slowly and moves its joints.
-// Drag sideways to turn it, tap (or Enter/Space) to pause it.
+// After about four seconds it slows down and stops. Drag sideways to turn it, tap (or
+// Enter/Space) to pause it or to set it going again.
 (function () {
   var button = document.getElementById("arm");
   if (!button) return;
@@ -141,7 +142,7 @@
     canvas.width = cw * COLS; canvas.height = ch * ROWS;
     atlas.width = cw * 2; atlas.height = ch * SHADES.length;
     var a = atlas.getContext("2d");
-    a.font = "500 " + Math.round(ch * 0.98) + "px 'Spline Sans Mono', ui-monospace, Menlo, monospace";
+    a.font = "500 " + Math.round(ch * 0.98) + "px 'JetBrains Mono', ui-monospace, Menlo, monospace";
     a.textAlign = "center"; a.textBaseline = "middle";
     SHADES.forEach(function (color, i) {
       a.fillStyle = color;
@@ -191,6 +192,8 @@
   }
 
   // --- time: only runs while the arm is on screen and not paused ---
+  var MOVES = 4, SLOWS = 2.5;     // seconds at full speed, then seconds to come to rest
+  var ran = 0;                    // how long it has been moving
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var t = 0, turned = 0, last = 0, raf = 0, seen = true, paused = calm, drag = null;
   // It swings from side to side; dragging adds a turn on top.
@@ -200,8 +203,11 @@
     if (last && now - last < 1000 / FPS - 2) return;
     var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
-    t += dt;
+    ran += dt;
+    var x = Math.min(Math.max((ran - MOVES) / SLOWS, 0), 1);
+    t += dt * (1 - x * x * (3 - 2 * x)); // full speed, then a soft slow-down
     paint();
+    if (x === 1) { paused = true; update(); }
   }
   function update() {
     var run = seen && !paused;
@@ -232,6 +238,7 @@
   button.addEventListener("click", function (ev) {
     if (swallow && ev.detail) { swallow = false; return; }
     paused = !paused;
+    if (!paused) ran = 0;
     update();
   });
 
@@ -241,7 +248,7 @@
   // on a first visit the browser may not know the font yet when this script starts.
   function digitFont() {
     if (!document.fonts || !document.fonts.load) return;
-    document.fonts.load("500 12px 'Spline Sans Mono'").then(function () { resize(); paint(); }, function () {});
+    document.fonts.load("500 12px 'JetBrains Mono'").then(function () { resize(); paint(); }, function () {});
   }
   digitFont();
   window.addEventListener("load", digitFont);

@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://ameursault.de/">
   <meta property="og:title" content="Caspar Röder">
   <meta property="og:description" content="Information Engineering at TUM Heilbronn. I build something every week and write about what I learn.">
-  <meta property="og:image" content="https://ameursault.de/img/og-arm.jpg">
+  <meta property="og:image" content="https://ameursault.de/img/og-arm-2.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The name Caspar Röder next to a robot arm drawn with zeros and ones, all in grey.">
@@ -41,23 +41,21 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
   <!-- Preload the font, so the big name and the About text do not jump. -->
-  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=14">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
-  <script src="js/robot-arm.js?v=13" defer></script>
-  <script src="js/page.js?v=13" defer></script>
+  <script src="js/robot-arm.js?v=14" defer></script>
+  <script src="js/page.js?v=14" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <div class="page">
   <main id="main">
-    <!-- Seat 1 -->
+    <!-- Section 1 -->
     <section class="sec hero" id="hello" aria-labelledby="name">
-      <div class="oar"><span class="seat"></span><span class="label">Hello</span></div>
-
       <div class="hero-grid">
         <h1 id="name" class="name">Caspar Röder</h1>
 
@@ -69,7 +67,7 @@
 
         <!-- A 3D robot arm made of zeros and ones, drawn by js/robot-arm.js. -->
         <figure class="stage">
-          <button class="arm" id="arm" type="button" aria-pressed="false" aria-label="Pause the animation: a robot arm drawn with zeros and ones, turning slowly">
+          <button class="arm" id="arm" type="button" aria-pressed="false" aria-label="Pause the animation: a robot arm drawn with zeros and ones, which turns slowly and comes to rest">
             <canvas width="760" height="752" aria-hidden="true"></canvas>
           </button>
         </figure>
@@ -82,18 +80,18 @@
       </div>
     </section>
 
-    <!-- Seat 2 -->
+    <!-- Section 2 -->
     <section class="sec" id="projects" aria-labelledby="projects-h">
-      <div class="oar"><span class="seat"></span><span class="label">Things I built</span></div>
+      <div class="oar"><span class="label">Things I built</span></div>
       <h2 id="projects-h">Projects</h2>
       <!-- Filled from projects.json by js/page.js -->
       <div id="cards"></div>
       <noscript><p>The project list needs JavaScript. Everything is also on <a href="https://github.com/casparroederattum">GitHub</a>.</p></noscript>
     </section>
 
-    <!-- Seat 3 -->
+    <!-- Section 3 -->
     <section class="sec" id="writing" aria-labelledby="writing-h">
-      <div class="oar"><span class="seat"></span><span class="label">Notes</span></div>
+      <div class="oar"><span class="label">Notes</span></div>
       <h2 id="writing-h">Writing and Reading</h2>
       <!-- Filled from posts.json; this is what shows while there are no posts. -->
       <!-- My first piece is a Substack note; the card opens it on Substack. -->
@@ -114,18 +112,18 @@
       </a>
     </section>
 
-    <!-- Seat 4 -->
+    <!-- Section 4 -->
     <section class="sec" id="finds" aria-labelledby="finds-h">
-      <div class="oar"><span class="seat"></span><span class="label">Worth a look</span></div>
+      <div class="oar"><span class="label">Worth a look</span></div>
       <h2 id="finds-h">Science Papers and Videos I Find Interesting</h2>
       <a class="reading-link reveal" href="papers.html">
         <span class="reading-title">Papers and videos</span>
       </a>
     </section>
 
-    <!-- Seat 5 -->
+    <!-- Section 5 -->
     <section class="sec" id="links" aria-label="Links">
-      <div class="oar"><span class="seat"></span><span class="label">Links</span></div>
+      <div class="oar"><span class="label">Links</span></div>
       <ul class="links reveal">
         <li><a href="https://github.com/casparroederattum">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/caspar-r%C3%B6der-790667312/">LinkedIn</a></li>
@@ -135,9 +133,9 @@
     </section>
   </main>
 
-  <!-- Seat 6 -->
+  <!-- Section 6 -->
   <footer class="sec foot" id="colophon">
-    <div class="oar"><span class="seat"></span><span class="label">Stern</span></div>
+    <div class="oar"><span class="label">Stern</span></div>
     <p class="small">© 2026 Caspar Röder · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     <p class="small">No cookies, no trackers. The dots are oars from one of my linocut prints.</p>
   </footer>

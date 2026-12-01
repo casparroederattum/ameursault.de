@@ -1,4 +1,4 @@
-// Page behaviour: which seat is lit, project cards + overlay, Substack posts, fade-in.
+// Page behaviour: project cards + overlay, Substack posts, fade-in.
 // Everything is built with textContent (never innerHTML), so text from the feed can't inject code.
 (function () {
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,29 +24,6 @@
     if (revealer) revealer.observe(node); else node.classList.add("in");
   }
   document.querySelectorAll(".reveal").forEach(reveal);
-
-  // --- light up the seat of the section in the middle of the screen ---
-  var sections = Array.prototype.slice.call(document.querySelectorAll(".sec"));
-  var inMiddle = new Set();
-  function lightSeat() {
-    // The footer is short and never reaches the middle of the screen,
-    // so at the very bottom of the page the last seat (the stern) wins.
-    var atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    sections.forEach(function (s, i) {
-      var here = atBottom ? i === sections.length - 1 : inMiddle.has(s);
-      s.classList.toggle("is-here", here);
-    });
-  }
-  if ("IntersectionObserver" in window) {
-    var seats = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) inMiddle.add(e.target); else inMiddle.delete(e.target);
-      });
-      lightSeat();
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach(function (s) { seats.observe(s); });
-    window.addEventListener("scroll", lightSeat, { passive: true });
-  }
 
   // --- projects ---
   var dialog = document.getElementById("project-dialog");
