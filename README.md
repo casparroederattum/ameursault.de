@@ -36,7 +36,7 @@ With no feed yet, `posts.json` stays `[]` and the page shows "Learning it right 
 ## Credits
 
 Fonts (same as my LauzHack project), all SIL Open Font License 1.1, subset to Latin and
-self-hosted: Inter Tight (headings), Source Sans 3 (text), Spline Sans Mono (labels).
+self-hosted: Inter (all text), Spline Sans Mono (the zeros and ones of the arm).
 Licences in `fonts/OFL-*.txt`. The oar dots come from my own linocut of a rowing boat.
 The SO-101 picture is rendered from my MuJoCo simulation of TheRobotStudio's open-source
 SO-ARM100 model (Apache 2.0).

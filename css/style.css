@@ -1,16 +1,11 @@
 /* ameursault.de: a calm grey interface with soft black, no other colour. Fonts as in the LauzHack project. */
 
-/* Three self-hosted fonts (OFL, from github.com/google/fonts), trimmed to the weights we use. */
+/* Inter for all text, self-hosted (OFL, from github.com/google/fonts), trimmed to what we use.
+   Spline Sans Mono only draws the zeros and ones of the robot arm. */
 @font-face {
-  font-family: "Inter Tight";
-  src: url("../fonts/inter-tight.woff2") format("woff2");
-  font-weight: 500 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../fonts/source-sans-3.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 @font-face {
@@ -27,9 +22,7 @@
   --line: rgba(29, 29, 31, 0.24);
   --accent: #46484c;  /* dark grey accent: dots, arrows, hover */
 
-  --head: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --text: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
-  --mono: "Spline Sans Mono", ui-monospace, Menlo, monospace;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
 
   /* The oar dots: width of the left column, and the seat size. */
   --spine: 44px;
@@ -47,12 +40,12 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1.1875rem/1.6 var(--text);
+  font: 400 1.0625rem/1.6 var(--font);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-p { margin: 0 0 1em; max-width: 60ch; }
-h1, h2, h3, h4 { margin: 0; font-family: var(--head); letter-spacing: -0.02em; }
+p { margin: 0 0 1em; max-width: 60ch; text-wrap: pretty; } /* pretty: no single word left on the last line */
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.02em; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -61,9 +54,8 @@ a:hover { color: var(--accent); }
 button { font: inherit; color: inherit; }
 ::selection { background: var(--accent); color: var(--paper); }
 
-/* Small uppercase mono text: labels, tags, buttons, dates. */
+/* Small uppercase text: labels, tags, buttons, dates. */
 .label, .tags li, .more, .button, .links a, .posts time, .sheet-links a, .back {
-  font-family: var(--mono);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -151,7 +143,7 @@ button { font: inherit; color: inherit; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
 .about { padding-top: 8px; }
-.about p { font-size: 1.2rem; }
+.about p { font-size: 1.0625rem; }
 
 @media (min-width: 860px) {
   .hero-grid {
@@ -185,7 +177,7 @@ h2 {
 .group {
   display: flex; align-items: center; gap: 10px;
   margin: 0 0 16px;
-  font-family: var(--mono); font-size: 0.8rem; font-weight: 500;
+  font-size: 0.8rem; font-weight: 500;
   letter-spacing: 0.08em; text-transform: uppercase;
 }
 .group::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
@@ -215,7 +207,7 @@ h2 {
 .card h4 button::after { content: ""; position: absolute; inset: 0; }
 .card h4 button:focus-visible { outline: none; }
 .card:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
-.card p { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+.card p { margin: 0; font-size: 0.96rem; line-height: 1.45; }
 .card .more { margin-top: auto; align-self: flex-end; font-size: 0.66rem; }
 .card .more::after { content: " →"; color: var(--accent); }
 /* Cover picture: edge to edge at the top of the card. */
@@ -240,17 +232,17 @@ h2 {
   padding: 11px 20px 11px 16px;
   border: 1px solid var(--line); border-radius: 999px;
   background: var(--card); color: var(--ink);
-  font-family: var(--head); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em;
+  font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em;
   cursor: pointer;
   transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
 }
 .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.pill::after { content: "→"; font-family: var(--mono); font-size: 0.8rem; color: var(--accent); }
+.pill::after { content: "→"; font-weight: 500; font-size: 0.8rem; color: var(--accent); }
 .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (hover: hover) {
   .pill:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 8px 22px -16px rgba(29, 29, 31, 0.45); }
 }
-.sheet .lead { font-family: var(--head); font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
+.sheet .lead { font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
 
 /* Project details overlay */
 .sheet {
@@ -265,7 +257,7 @@ h2 {
 .sheet::backdrop { background: rgba(201, 202, 204, 0.8); backdrop-filter: blur(3px); }
 .sheet-in { position: relative; padding: 36px 28px 28px; }
 .sheet h3 { font-size: clamp(1.8rem, 6vw, 2.5rem); font-weight: 700; line-height: 1.05; margin: 0 48px 20px 0; }
-.sheet p { font-size: 1.1rem; }
+.sheet p { font-size: 1rem; }
 .sheet-links a { font-size: 0.78rem; margin-right: 20px; }
 /* Pictures in the overlay. A wide film strip keeps a readable height and scrolls sideways. */
 .shot { margin: 8px 0 26px; }
@@ -277,7 +269,7 @@ h2 {
 /* An ordinary photo: whole, medium size, no scrolling. */
 .shot.photo { max-width: 400px; }
 .shot.photo img { width: 100%; height: auto; }
-.shot figcaption { margin-top: 10px; font-size: 1rem; line-height: 1.45; }
+.shot figcaption { margin-top: 10px; font-size: 0.92rem; line-height: 1.45; }
 .shot figcaption::before {
   content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
   border-radius: 50%; background: var(--accent); vertical-align: 0.1em;
@@ -307,9 +299,9 @@ h2 {
 }
 .article-pic { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 5 / 2; object-fit: cover; object-position: 50% 52%; border-bottom: 1px solid var(--line); } /* a wide strip: less sky and pavement */
 .article-text { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; }
-.article-meta { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
-.article-title { font-family: var(--head); font-weight: 700; font-size: clamp(1.3rem, 3.4vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; }
-.article-more { align-self: flex-end; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.article-meta { font-weight: 500; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.article-title { font-weight: 700; font-size: clamp(1.3rem, 3.4vw, 1.6rem); line-height: 1.2; letter-spacing: -0.02em; }
+.article-more { align-self: flex-end; font-weight: 500; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 @media (hover: hover) {
   .article:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(29, 29, 31, 0.45); }
   .article:hover .article-title { color: var(--accent); }
@@ -325,12 +317,12 @@ h2 {
 .finds .find-pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
 .finds .find-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 0.4s var(--ease); }
 .finds .find { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.finds .kind { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-.finds .find-title { font-family: var(--head); font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; line-height: 1.25; text-decoration: none; }
-.finds .find-by { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
-.finds .find-note { margin: 4px 0 0; font-size: 1rem; line-height: 1.5; }
-.finds .find-more a { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; text-decoration: none; border-bottom: 1px solid var(--ink); padding: 6px 0 2px; }
-.finds .find-credit { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.04em; opacity: 0.8; }
+.finds .kind { font-weight: 500; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.finds .find-title { font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; line-height: 1.25; text-decoration: none; }
+.finds .find-by { font-weight: 500; font-size: 0.72rem; letter-spacing: 0.04em; }
+.finds .find-note { margin: 4px 0 0; font-size: 0.92rem; line-height: 1.5; }
+.finds .find-more a { font-weight: 500; font-size: 0.72rem; letter-spacing: 0.04em; text-decoration: none; border-bottom: 1px solid var(--ink); padding: 6px 0 2px; }
+.finds .find-credit { font-weight: 500; font-size: 0.62rem; letter-spacing: 0.04em; opacity: 0.8; }
 @media (hover: hover) {
   .finds .find-title:hover, .finds .find-item:has(.find-pic:hover) .find-title { color: var(--accent); }
   .finds .find-pic:hover img { transform: scale(1.03); }
@@ -360,7 +352,7 @@ h2 {
 
 /* ---------- footer ---------- */
 .foot { padding-bottom: 96px; }
-.small { font-size: 0.95rem; margin-bottom: 0.4em; }
+.small { font-size: 0.88rem; margin-bottom: 0.4em; }
 .small a { display: inline-block; padding: 10px 2px; } /* tap target */
 
 /* ---------- fade-in on scroll (only when JS runs and motion is fine) ---------- */
@@ -382,8 +374,8 @@ h2 {
   text-decoration: none;
   transition: border-color 0.25s, transform 0.25s var(--ease);
 }
-.reading-title { font-family: var(--head); font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.1; }
-.reading-sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.reading-title { font-weight: 700; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1.1; }
+.reading-sub { font-weight: 500; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .reading-sub::after { content: " →"; color: var(--accent); }
 .reading-title:only-child::after { content: " →"; color: var(--accent); } /* no subtitle: the arrow goes on the title */
 @media (hover: hover) {
@@ -404,14 +396,14 @@ h2 {
   box-shadow: 0 12px 26px -18px rgba(29, 29, 31, 0.55);
 }
 .books .book h3 { margin: 0 0 4px; font-size: clamp(1.05rem, 3.6vw, 1.35rem); line-height: 1.15; overflow-wrap: anywhere; }
-.books .book .by { margin: 0; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; }
-.books .book .review { margin: 12px 0 0; font-size: 1rem; }
+.books .book .by { margin: 0; font-weight: 500; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.books .book .review { margin: 12px 0 0; font-size: 0.92rem; }
 @media (min-width: 640px) { .shelf { gap: 44px 36px; } }
 
 .legal { max-width: 720px; padding-top: 48px; padding-bottom: 96px; }
 .legal h1 { font-size: clamp(2.4rem, 10vw, 4rem); font-weight: 700; line-height: 1; margin: 24px 0 32px; }
 .legal h2 { font-size: 1.3rem; margin: 36px 0 10px; }
-.legal p, .legal li { font-size: 1.05rem; }
+.legal p, .legal li { font-size: 0.96rem; }
 .legal ul { list-style: disc; padding-left: 1.2em; margin-bottom: 1em; }
 .back { font-size: 0.75rem; }
 .todo { background: none; color: var(--ink); border: 1px dashed var(--accent); padding: 0 4px; }
