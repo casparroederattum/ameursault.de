@@ -44,13 +44,12 @@
 
   <!-- Preload the fonts, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/newsreader-narrow.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=38">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
   <script src="js/robot-arm.js?v=20" defer></script>
-  <script src="js/page.js?v=23" defer></script>
+  <script src="js/page.js?v=24" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -60,7 +59,8 @@
     <!-- Section 1 -->
     <section class="sec hero" id="hello" aria-labelledby="name">
       <div class="hero-grid">
-        <h1 id="name" class="name">Caspar Röder</h1>
+        <!-- My name in my own handwriting (cut out of an iPad note, black ink on transparent). -->
+        <h1 id="name" class="name"><img src="img/name.webp" width="1303" height="324" alt="Caspar Röder"></h1>
 
         <ul class="tags" aria-label="About me in short">
           <li>Information Engineering</li>
@@ -80,6 +80,10 @@
           <p>I think tech people are the new rockstars, and building tech is probably the second coolest thing you can do after playing James Bond. For me the fascination started in 10th grade when I was working on a weather station with solar panels that refused to work, until a few adults gave us their time and patience with nothing to gain from it. Since then, technology has meant one thing to me: a lever for helping people.</p>
           <p>The place where I think that lever matters most is healthcare. That's where I want to build, eventually my own company. Until then, I build something every week and share what I learn. Right now it's everything around robotics. I hate it when people call something "THE next big thing", but I can't argue that it might just be true for robotics.</p>
         </div>
+
+        <!-- My signature, under the robot arm at the end of the text (after it on phones).
+             It draws itself at the speed I wrote it the first time it scrolls into view, see js/page.js. -->
+        <canvas class="signature" id="signature" width="411" height="563" role="img" aria-label="My signature"></canvas>
       </div>
     </section>
 

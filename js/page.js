@@ -25,6 +25,37 @@
   }
   document.querySelectorAll(".reveal").forEach(reveal);
 
+  // --- signature: draws itself the first time it scrolls into view, then stays ---
+  // img/signature.png holds the ink in red and, in green, when each pixel was drawn
+  // (0 to 255 over the 1.73 s it took me, taken from a screen recording).
+  var sig = document.getElementById("signature");
+  if (sig && sig.getContext) {
+    var sigImg = new Image();
+    sigImg.onload = function () {
+      var w = sig.width, h = sig.height, ctx = sig.getContext("2d");
+      var tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
+      var tctx = tmp.getContext("2d"); tctx.drawImage(sigImg, 0, 0);
+      var src = tctx.getImageData(0, 0, w, h).data, out = ctx.createImageData(w, h), d = out.data;
+      function show(upTo) {  // black ink for every pixel drawn by time upTo (0..255)
+        for (var i = 0; i < src.length; i += 4) d[i + 3] = (src[i] && src[i + 1] <= upTo) ? src[i] : 0;
+        ctx.putImageData(out, 0, 0);
+      }
+      if (calm || !("IntersectionObserver" in window)) { show(255); return; }
+      var seen = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        seen.disconnect();
+        var start = performance.now();
+        (function step(now) {
+          var p = Math.min(1, (now - start) / 1730);
+          show(Math.round(p * 255));
+          if (p < 1) requestAnimationFrame(step);
+        })(start);
+      }, { threshold: 0.6 });
+      seen.observe(sig);
+    };
+    sigImg.src = "img/signature.png";
+  }
+
   // --- projects ---
   var dialog = document.getElementById("project-dialog");
   var lastCard = null;
