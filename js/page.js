@@ -35,7 +35,7 @@
     var body = document.getElementById("sheet-body");
     body.replaceChildren();
     if (withLine && p.line) body.appendChild(make("p", "lead", p.line));
-    (p.more || []).forEach(function (s) { body.appendChild(make("p", null, s)); });
+    (p.more || []).forEach(function (s) { body.appendChild(paragraph(s)); });
     // Pictures inside the overlay are only created (and downloaded) when it opens.
     (p.gallery || []).forEach(function (g) {
       var fig = make("figure", g.photo ? "shot photo" : "shot"); // photo: shown whole, not as a film strip
@@ -63,6 +63,20 @@
       links.appendChild(a);
     });
     dialog.showModal();
+  }
+
+  // A paragraph of the overlay: plain text, or { text, link: { words, url } }, where those
+  // words inside the text become a link.
+  function paragraph(s) {
+    if (typeof s === "string") return make("p", null, s);
+    var p = make("p"), url = s.link && safeUrl(s.link.url), at = url ? s.text.indexOf(s.link.words) : -1;
+    if (at < 0) { p.textContent = s.text; return p; }
+    var a = make("a", null, s.link.words);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    p.append(s.text.slice(0, at), a, s.text.slice(at + s.link.words.length));
+    return p;
   }
 
   function picture(im, loading) {
