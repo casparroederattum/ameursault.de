@@ -1,21 +1,21 @@
-// A person on a bench, reading a book, in 3D and drawn with zeros and ones in the spirit of the
-// spinning ASCII donut. For every character cell we shoot one ray into a small scene of simple
-// bodies, take the surface it hits first and ask how much light falls on it: bright spots become
-// a light 1, dark spots a heavy 0, and so do the outlines. The person turns a page and comes to
-// rest after a few seconds. Drag sideways to turn the bench, tap (or Enter/Space) to pause or to
-// set it going again.
+// A 3D robot arm next to a Jenga tower, drawn with zeros and ones, in the spirit of the spinning
+// ASCII donut. For every character cell we shoot one ray into a small scene of boxes and
+// cylinders, take the surface it hits first and ask how much light falls on it: bright spots
+// become a light 1, dark spots a heavy 0, and so do the outlines. The arm pulls a block out of the
+// tower a little, pushes it back and comes to rest after a few seconds. Drag sideways to turn
+// the scene, tap (or Enter/Space) to pause it or to set it going again.
 (function () {
-  var button = document.getElementById("reader");
+  var button = document.getElementById("arm");
   if (!button) return;
   var canvas = button.querySelector("canvas");
   var ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  var COLS = 100, ROWS = 66;
+  var COLS = 104, ROWS = 56;
   var CELL = 1.6;                 // a character cell is this much taller than wide
-  var UNIT = COLS / 2.9;          // cells per unit of the 3D world: 2.9 units fit across
-  var MID = { x: -0.02, y: 1.26 };    // the point of the world in the middle of the picture
-  var TILT = 0.24;                // we look down on the bench a little
+  var UNIT = COLS / 4.05;         // cells per unit of the 3D world: 4.05 units fit across
+  var MID = { x: 0, y: 1.18 };    // the point of the world in the middle of the picture
+  var TILT = 0.3;                 // we look down on the scene a little
   var FPS = 30;
 
   // --- tiny 3D maths: a frame is a rotation (3x3, row by row) and a position ---
@@ -37,111 +37,73 @@
   function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }
   function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }
   function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; }
-  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  var LYING = rotX(Math.PI / 2);  // turns an upright cylinder so it lies along z, like a joint
+
   function soft(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
 
-  // --- the scene, part by part; the person looks along +z ---
+  // --- the tower: layers of three blocks, every layer lies across the one below ---
+  var TOWER = 1.28, LONG = 0.44, WIDE = 0.142, TALL = 0.135, LAYERS = 8;
+  var STEP = 0.28;                // from one layer to the next
+  var PULLED = 4;                 // the arm works on the middle block of this layer
+  var OUT = 0.3;                  // how far that block sticks out from the start
+  var GONE = { "2,2": 1, "6,0": 1, "7,1": 1 }; // blocks that somebody has already taken (layer, place)
+  function tower(box, scene, pull) {
+    for (var layer = 0; layer < LAYERS; layer++) for (var i = 0; i < 3; i++) {
+      if (GONE[layer + "," + i]) continue;
+      var side = (i - 1) * 0.297, along = layer % 2 === 0, y = TALL + layer * STEP;
+      var slip = 0.02 * Math.sin(layer * 7.3 + i * 4.1); // nobody stacks them perfectly
+      if (layer === PULLED && i === 1) slip = -OUT - pull;
+      var tone = 0.75 + 0.15 * ((layer * 2 + i) % 3);
+      if (along) box(scene, TOWER + slip, y, side, LONG, TALL, WIDE, tone);
+      else box(scene, TOWER + side, y, slip, WIDE, TALL, LONG, tone);
+    }
+  }
+
+  // --- the arm, part by part ---
   var LOOP = 5.25;                // everything repeats after this time, so it rests where it began
-  // How light or dark things are.
-  var WOOD = 0.55, SKIN = 1.45, HAIR = 0.12, SWEATER = 0.95, TROUSERS = 0.45, SHOES = 0.15, PAPER = 1.7, COVER = 0.22;
+  var BASE = -1.42, UPPER = 1.3, FORE = 1.1;
   function build(t, spin) {
-    var parts = [], group = 0;    // parts of one group flow into each other, without an outline between
+    var parts = [];
+    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone, block: !!tone }); }
+    function cyl(f, x, y, z, radius, half, lying) {
+      var g = move(f, x, y, z);
+      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half });
+    }
+    var phase = (t % LOOP) / LOOP;
+    var near = soft(phase / 0.2) - soft((phase - 0.8) / 0.2);            // hand at the block
+    var shut = soft((phase - 0.18) / 0.1) - soft((phase - 0.74) / 0.1);  // fingers closed
+    var pull = 0.34 * (soft((phase - 0.3) / 0.18) - soft((phase - 0.54) / 0.18));
+
+    // Where the wrist has to be, and the two angles that bring it there.
+    var dx = TOWER - LONG - OUT - pull + 0.2 - 0.9 - 0.2 * (1 - near) - BASE;
+    var dy = TALL + PULLED * STEP - 0.87 + 0.16 * (1 - near);
+    var d = Math.hypot(dx, dy);
+    var shoulder = -Math.atan2(dx, dy) + Math.acos((UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d));
+    var ex = dx + UPPER * Math.sin(shoulder), ey = dy - UPPER * Math.cos(shoulder); // from the elbow to the wrist
+    var elbow = -Math.atan2(ex, ey) - shoulder;
+    var wrist = -Math.PI / 2 - shoulder - elbow + 0.25 * (1 - near);     // the hand points at the tower
+
     var scene = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotY(spin));
-    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone, group: group }); }
-    function ball(f, x, y, z, rx, ry, rz, tone) { parts.push({ f: move(f, x, y, z), ball: [rx, ry, rz], tone: tone, group: group }); }
-    // A rounded bar from point a to point b of the scene.
-    function limb(a, b, radius, tone) {
-      var u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(u[0], u[1], u[2]);
-      u = [u[0] / len, u[1] / len, u[2] / len];
-      var v = Math.abs(u[0]) > 0.9 ? [-u[1], u[0], 0] : [0, u[2], -u[1]], l = Math.hypot(v[0], v[1], v[2]);
-      v = [v[0] / l, v[1] / l, v[2] / l]; // any direction square to u will do
-      var w = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]];
-      var g = turn(frame(scene.r, apply(scene, mix(a, b, 0.5))), [v[0], u[0], w[0], v[1], u[1], w[1], v[2], u[2], w[2]]);
-      parts.push({ f: g, radius: radius, half: len / 2, tone: tone, group: group });
-      ball(scene, a[0], a[1], a[2], radius, radius, radius, tone);
-      ball(scene, b[0], b[1], b[2], radius, radius, radius, tone);
-    }
-    // From a frame back into scene points, undoing the turn of the whole scene.
-    function local(f, x, y, z) {
-      var p = apply(f, [x, y, z]), r = scene.r;
-      return [r[0] * p[0] + r[3] * p[1] + r[6] * p[2], r[1] * p[0] + r[4] * p[1] + r[7] * p[2], r[2] * p[0] + r[5] * p[1] + r[8] * p[2]];
-    }
-    var phase = (t % LOOP) / LOOP, wave = 2 * Math.PI * phase;
-    var breath = 0.01 * Math.sin(wave * 2);
-    var page = soft((phase - 0.2) / 0.3);                 // 0: page lies right, 1: page lies left
-    var reach = soft((phase - 0.08) / 0.12) * (1 - soft((phase - 0.36) / 0.14)); // hand at the page
+    tower(box, scene, pull);
 
-    // bench
-    [-0.36, -0.1, 0.16].forEach(function (z) { box(scene, 0, 0.82, z, 1.0, 0.035, 0.115, WOOD); });
-    group = 1;
-    box(scene, 0, 1.26, -0.52, 1.0, 0.085, 0.03, WOOD);
-    group = 2;
-    box(scene, 0, 1.54, -0.56, 1.0, 0.085, 0.03, WOOD);
-    [-0.86, 0.86].forEach(function (x, i) {
-      group = 3 + i * 2; box(scene, x, 0.4, 0.2, 0.032, 0.4, 0.032, SHOES);
-      group = 4 + i * 2; box(scene, x, 0.82, -0.6, 0.032, 0.82, 0.032, SHOES);
-    });
+    var base = move(scene, BASE, 0, 0);
+    box(base, 0, 0.1, 0, 0.5, 0.1, 0.44);
+    cyl(base, 0, 0.36, 0, 0.34, 0.17, false);
+    box(base, 0, 0.67, 0, 0.24, 0.2, 0.28);
+    cyl(base, 0, 0.87, 0, 0.24, 0.36, true);
 
-    // body
-    group = 10;
-    var torso = turn(move(scene, 0, 0.98, -0.16), rotX(-0.14));
-    ball(scene, 0, 1.0, -0.14, 0.3, 0.18, 0.24, TROUSERS);
-    ball(torso, 0, 0.36, 0, 0.29, 0.45, 0.21, SWEATER);
-    ball(torso, 0, 0.62 + breath, 0.01, 0.34, 0.33, 0.22, SWEATER);
-    var left = local(torso, -0.3, 0.8 + breath, 0), right = local(torso, 0.3, 0.8 + breath, 0);
-    limb(left, right, 0.13, SWEATER);
-    // head
-    group = 11;
-    limb(local(torso, 0, 0.88 + breath, 0), local(torso, 0, 1.08 + breath, 0.05), 0.085, SKIN);
-    var head = turn(turn(move(torso, 0, 1.06 + breath, 0.05), rotX(0.42 + 0.02 * Math.sin(wave))), rotY(0.1 * Math.sin(wave * 3)));
-    ball(head, 0, 0.2, 0.04, 0.185, 0.25, 0.205, SKIN);
-    ball(head, 0, 0.09, 0.1, 0.11, 0.11, 0.11, SKIN);     // chin
-    ball(head, 0, 0.165, 0.26, 0.034, 0.055, 0.06, SKIN); // nose
-    ball(head, 0, 0.33, -0.05, 0.225, 0.2, 0.235, HAIR);
-    ball(head, 0.03, 0.42, 0.09, 0.17, 0.085, 0.15, HAIR);   // fringe
-    ball(head, 0, 0.19, -0.1, 0.19, 0.18, 0.15, HAIR);   // back of the head
-    [-1, 1].forEach(function (side) {
-      ball(head, side * 0.195, 0.17, 0.03, 0.035, 0.06, 0.045, SKIN); // ear
-      ball(head, side * 0.085, 0.235, 0.22, 0.036, 0.034, 0.04, 0); // eye
-    });
+    var upper = turn(move(base, 0, 0.87, 0), rotZ(shoulder));
+    box(upper, 0, 0.65, 0, 0.13, 0.5, 0.16);
+    cyl(upper, 0, UPPER, 0, 0.21, 0.32, true);
 
-    // book
-    group = 12;
-    var book = turn(move(scene, 0, 1.47, 0.56), rotX(0.55)), OPEN = 0.42;
-    [1, -1].forEach(function (side) {
-      var half = turn(book, rotY(side * OPEN));
-      box(half, side * 0.21, 0, 0, 0.21, 0.29, 0.02, COVER);
-      box(half, side * 0.2, 0.02, -0.055, 0.19, 0.285, 0.035, PAPER);
-    });
-    var leaf = turn(book, rotY(OPEN + 0.15 + page * (Math.PI - 2 * OPEN - 0.3)));
-    if (page > 0 && page < 1) box(leaf, 0.2, 0.02, 0, 0.19, 0.285, 0.012, PAPER);
+    var fore = turn(move(upper, 0, UPPER, 0), rotZ(elbow));
+    box(fore, 0, 0.58, 0, 0.11, 0.45, 0.14);
+    cyl(fore, 0, FORE, 0, 0.17, 0.25, true);
 
-    // arms
-    [1, -1].forEach(function (side) {
-      group = 13 + side;
-      var shoulder = side > 0 ? right : left;
-      var elbow = [side * 0.47, 1.3, 0.02];
-      var hand = local(turn(book, rotY(side * OPEN)), side * 0.41, -0.16, 0.02);
-      if (side > 0) hand = mix(hand, local(leaf, 0.38, 0.1, 0), reach);
-      var wrist = mix(elbow, hand, 0.8);
-      limb(shoulder, elbow, 0.115, SWEATER);
-      limb(elbow, wrist, 0.09, SWEATER);
-      limb(wrist, hand, 0.06, SKIN);
-    });
-
-    // legs: the left one stands, the right one is crossed over it and swings a little
-    var swing = 0.06 * Math.sin(wave * 2);
-    [{ hip: [-0.15, 1.0, -0.06], knee: [-0.18, 1.0, 0.64], foot: [-0.18, 0.16, 0.56], toe: 0 },
-     { hip: [0.15, 1.02, -0.06], knee: [0.0, 1.17, 0.64], foot: [-0.3, 0.52 + swing * 0.5, 0.9 + swing], toe: -0.3 }].forEach(function (leg, i) {
-      group = 15 + i;
-      limb(leg.hip, leg.knee, 0.135, TROUSERS);
-      limb(leg.knee, mix(leg.knee, leg.foot, 0.5), 0.112, TROUSERS);
-      limb(mix(leg.knee, leg.foot, 0.4), leg.foot, 0.09, TROUSERS);
-      group += 10;
-      var shoe = turn(move(scene, leg.foot[0], leg.foot[1] - 0.09, leg.foot[2]), rotX(leg.toe));
-      ball(shoe, 0, 0, 0.1, 0.09, 0.075, 0.21, SHOES);
-      box(shoe, 0, -0.05, 0.1, 0.07, 0.025, 0.19, SHOES);
-    });
+    var hand = turn(move(fore, 0, FORE, 0), rotZ(wrist));
+    box(hand, 0, 0.24, 0, 0.26, 0.1, 0.17);
+    box(hand, -0.21, 0.6, 0, 0.065, 0.3, 0.12);                                 // fixed finger
+    box(turn(move(hand, 0.21, 0.32, 0), rotZ(-0.3 * (1 - shut))), 0, 0.28, 0, 0.065, 0.3, 0.12); // moving finger
     return parts;
   }
 
@@ -153,8 +115,7 @@
     part.r = r; part.p = p;
     // Ray direction (0, 0, -1) in the part's own axes.
     part.d = [-r[6], -r[7], -r[8]];
-    var reach = part.ball ? Math.max(part.ball[0], part.ball[1], part.ball[2]) :
-      part.h ? Math.hypot(part.h[0], part.h[1], part.h[2]) : Math.hypot(part.radius, part.half);
+    var reach = part.h ? Math.hypot(part.h[0], part.h[1], part.h[2]) : Math.hypot(part.radius, part.half);
     part.reach2 = reach * reach;
   }
   var hit = { t: 0, n: [0, 0, 0] };
@@ -169,15 +130,6 @@
       if (near > far) return false;
     }
     hit.t = near; hit.n = [0, 0, 0]; hit.n[axis] = d[axis] > 0 ? -1 : 1;
-    return true;
-  }
-  function ballHit(o, d, r) {
-    var ox = o[0] / r[0], oy = o[1] / r[1], oz = o[2] / r[2], dx = d[0] / r[0], dy = d[1] / r[1], dz = d[2] / r[2];
-    var a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, q = b * b - a * (ox * ox + oy * oy + oz * oz - 1);
-    if (q < 0) return false;
-    var t = (-b - Math.sqrt(q)) / a, n = [(ox + t * dx) / r[0], (oy + t * dy) / r[1], (oz + t * dz) / r[2]];
-    var l = Math.hypot(n[0], n[1], n[2]);
-    hit.t = t; hit.n = [n[0] / l, n[1] / l, n[2] / l];
     return true;
   }
   function cylHit(o, d, radius, half) { // axis along y
@@ -207,11 +159,11 @@
     var l = (r[0] * n[0] + r[1] * n[1] + r[2] * n[2]) * LIGHT[0] +
             (r[3] * n[0] + r[4] * n[1] + r[5] * n[2]) * LIGHT[1] +
             (r[6] * n[0] + r[7] * n[1] + r[8] * n[2]) * LIGHT[2];
-    return Math.max(0, Math.min(1, (0.5 + 0.5 * l) * (part.tone === undefined ? 1 : part.tone)));
+    return Math.max(0, Math.min(1, (0.5 + 0.5 * l) * (part.tone || 1)));
   }
 
   // --- drawing: each digit in each shade of gray is painted once and then only copied ---
-  var SHADES = ["#0e0e10", "#1b1c1e", "#2f3134", "#4b4d51", "#6b6e72", "#8e9196"];
+  var SHADES = ["#0e0e10", "#1b1c1e", "#2c2e31", "#424448", "#5c5f63", "#7a7d82"];
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; // mixes 0s and 1s evenly
   var atlas = document.createElement("canvas"), cw = 0, ch = 0, width = 0;
   function resize() {
@@ -248,24 +200,27 @@
           var o = [r[0] * dx + r[3] * dy + r[6] * dz,
                    r[1] * dx + r[4] * dy + r[7] * dz,
                    r[2] * dx + r[5] * dy + r[8] * dz];
-          var ok = part.ball ? ballHit(o, part.d, part.ball) : part.h ? boxHit(o, part.d, part.h) : cylHit(o, part.d, part.radius, part.half);
-          if (ok && hit.t < first) { first = hit.t; seenPart[i] = part.group; light[i] = brightness(part, hit.n); }
+          var ok = part.h ? boxHit(o, part.d, part.h) : cylHit(o, part.d, part.radius, part.half);
+          if (ok && hit.t < first) { first = hit.t; seenPart[i] = k; light[i] = brightness(part, hit.n); }
         }
         depth[i] = first;
       }
     }
-    // Then draw. A cell on the rim of a part (its neighbour sees something clearly behind it) is
-    // outline; a cell right behind such a rim stays empty, so that overlapping parts stand apart.
+    // Then draw. A cell stays empty where two blocks of the tower touch and right
+    // behind the rim of something nearer, so that blocks, arm and tower stand apart.
+    // A cell on the rim of a part (its neighbour sees something clearly behind it) is outline.
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (row = 0, i = 0; row < ROWS; row++) {
       for (col = 0; col < COLS; col++, i++) {
         if (seenPart[i] < 0) continue;
-        var near = depth[i] + 0.1, rim = false, gap = false;
+        var near = depth[i] + 0.12, rim = false, gap = false, me = parts[seenPart[i]];
         if (col === 0 || col === COLS - 1 || row === 0 || row === ROWS - 1) rim = true;
         else [i - 1, i + 1, i - COLS, i + COLS].forEach(function (j) {
           if (seenPart[j] === seenPart[i]) return;
+          var other = parts[seenPart[j]];
           if (depth[j] > near) rim = true;
-          if (seenPart[j] > 9 && depth[j] < depth[i] - 0.1) gap = true; // not behind the bench
+          if (me.block && other && other.block && j > i) gap = true;
+          if (other && !other.block !== !me.block && depth[j] < depth[i] - 0.12) gap = true;
         });
         if (gap) continue;
         var one = !rim && light[i] * 16 > BAYER[(row % 4) * 4 + col % 4] + 0.5 ? 1 : 0;
@@ -275,13 +230,13 @@
     }
   }
 
-  // --- time: only runs while the person is on screen and not paused ---
+  // --- time: only runs while the arm is on screen and not paused ---
   var MOVES = 4, SLOWS = 2.5;     // seconds at full speed, then seconds to come to rest
   var ran = 0;                    // how long it has been moving
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var t = 0, turned = 0, last = 0, raf = 0, seen = true, paused = calm, drag = null;
-  // It sways from side to side; dragging adds a turn on top.
-  function paint() { draw(t, -0.84 + 0.12 * Math.sin(t / LOOP * 2 * Math.PI) + turned); }
+  // It swings from side to side; dragging adds a turn on top.
+  function paint() { draw(t, -0.22 + 0.14 * Math.sin(t / LOOP * 2 * Math.PI) + turned); }
   function tick(now) {
     raf = requestAnimationFrame(tick);
     if (last && now - last < 1000 / FPS - 2) return;

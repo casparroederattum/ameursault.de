@@ -139,12 +139,12 @@ button { font: inherit; color: inherit; }
   .stage { grid-area: stage; align-self: start; margin-top: 8px; }
 }
 
-/* ---------- the reader on the bench ---------- */
+/* ---------- robot-arm stage ---------- */
 .stage { margin: 0; max-width: 420px; }
 html:not(.js) .stage { display: none; }
-.reader { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
-.reader:active { cursor: grabbing; }
-.reader canvas { display: block; width: 100%; height: auto; }
+.arm { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.arm:active { cursor: grabbing; }
+.arm canvas { display: block; width: 100%; height: auto; }
 
 /* ---------- section headings ---------- */
 h2 {
