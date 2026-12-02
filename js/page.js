@@ -121,31 +121,42 @@
     return img;
   }
 
-  // A video instead of a cover picture: it plays once by itself the first time the card is
-  // well in view, and after that only while the mouse is over the card. No sound, no controls.
-  // With "reduce motion" it never starts by itself; until it plays, the first frame shows.
+  // A cover with a video: the picture (im.src) always shows; the video lies on top of it and
+  // is only visible while it plays. It plays once by itself the first time the card is well in
+  // view, and after that only while the mouse is over the card (on screens with a mouse).
+  // No sound, no controls. With "reduce motion", or when the phone blocks videos that start by
+  // themselves (e.g. iPhone low power mode), the picture simply stays.
   function coverVideo(im, card) {
+    var box = make("div", "cover cover-media");
+    var still = picture(im, "lazy");
     var v = document.createElement("video");
-    v.className = "cover";
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-    v.preload = "none";
-    v.poster = im.src;
-    v.width = im.width; v.height = im.height;
-    v.setAttribute("aria-label", im.alt || "");
+    v.preload = "metadata";
+    v.setAttribute("aria-hidden", "true");  // the picture's alt text describes it
     v.src = im.video;
-    function play() { if (v.ended) v.currentTime = 0; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+    box.append(still, v);
+    function play() {
+      if (v.ended) v.currentTime = 0;
+      var r = v.play();
+      if (r && r.catch) r.catch(function () {});  // not allowed: the picture stays
+    }
+    function stop() { v.pause(); box.classList.remove("on"); }
+    v.addEventListener("playing", function () { box.classList.add("on"); });
+    v.addEventListener("ended", function () { box.classList.remove("on"); });
     if (!calm && "IntersectionObserver" in window) {
       var once = new IntersectionObserver(function (entries) {
         if (!entries[0].isIntersecting) return;
         once.disconnect();
         play();
       }, { threshold: 0.6 });
-      once.observe(v);
+      once.observe(box);
     }
-    card.addEventListener("mouseenter", play);
-    card.addEventListener("mouseleave", function () { v.pause(); });
-    return v;
+    if (window.matchMedia("(hover: hover)").matches) {
+      card.addEventListener("mouseenter", play);
+      card.addEventListener("mouseleave", stop);
+    }
+    return box;
   }
 
   function cardFor(p, i) {

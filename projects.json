@@ -65,6 +65,7 @@
     "line": "Film a walk around your business, learn what a storm would hit first.",
     "image": {
       "src": "img/frugal-site-check.webp",
+      "video": "img/storm-check.mp4",
       "width": 1200,
       "height": 675,
       "alt": "Start of the Frugal Site Check report: \"Have your site checked before the next storm\", with hail and water risk for the address."
