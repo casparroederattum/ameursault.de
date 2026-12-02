@@ -38,7 +38,9 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--paper);
+  /* Single zeros and ones, and now and then the five gaps of the TUM logo as a tiny
+     ornament, all so faint you only see them when you zoom in (img/grain.png). */
+  background: var(--paper) url("../img/grain.png") repeat 0 0 / 512px;
   color: var(--ink);
   font: 400 0.95rem/1.65 var(--font);
   -webkit-font-smoothing: antialiased;
