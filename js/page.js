@@ -25,12 +25,6 @@
   }
   document.querySelectorAll(".reveal").forEach(reveal);
 
-  // --- About ellipse: tell the CSS how tall the text is (see .about in style.css) ---
-  var about = document.querySelector(".about");
-  if (about && "ResizeObserver" in window) {
-    new ResizeObserver(function () { about.style.setProperty("--h", about.offsetHeight + "px"); }).observe(about);
-  }
-
   // --- projects ---
   var dialog = document.getElementById("project-dialog");
   var lastCard = null;
