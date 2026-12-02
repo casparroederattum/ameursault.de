@@ -126,6 +126,9 @@ button { font: inherit; color: inherit; }
 .me { display: flex; align-items: flex-start; max-width: 520px; margin: -4px 0 0; padding-left: 12%; } /* max: not too big on tablets */
 .me-arrow { width: 38%; height: auto; margin-top: 11%; flex: none; }
 .me-photo { width: 56%; height: auto; margin-left: 3%; flex: none; transform: rotate(2deg); }
+@media (max-width: 859px) {
+  .me-arrow { transform: rotate(180deg); margin-top: 2%; } /* phones: the arrow points from the photo back up to my name */
+}
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
 /* The About text: centred lines,
@@ -157,7 +160,9 @@ html:not(.js) .signature { display: none; }
   .title { grid-area: name; display: flex; align-items: center; gap: 4px; }
   .name { flex: 0 1 600px; min-width: 0; }
   .name img { width: 100%; }
-  .me { flex: none; width: 300px; max-width: none; margin: 0; padding: 0; } /* beside the name */
+  .me { flex: none; width: 350px; max-width: none; margin: 0; padding: 0; } /* beside the name */
+  .me-arrow { width: 30%; margin-top: 16%; }   /* shorter arrow, bigger photo (its tip still hits the middle of the photo's edge) */
+  .me-photo { width: 66%; }
   .tags { grid-area: tags; }
   .about { grid-area: about; margin-inline: 0; padding-top: 8px; }
   .stage { grid-area: stage; align-self: start; margin-top: 8px; }

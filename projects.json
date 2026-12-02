@@ -4,10 +4,11 @@
     "group": "Computer Vision",
     "line": "Stand in front of the camera and turn into a figure of white blocks, fingers included.",
     "image": {
-      "src": "img/body-hand-grid.webp",
-      "width": 1200,
-      "height": 675,
-      "alt": "Black grid with a person drawn in white blocks, one arm raised; the small camera picture in the corner shows the real person with the detected skeleton."
+      "src": "img/body-detection-poster.webp",
+      "video": "img/body-detection.mp4",
+      "width": 960,
+      "height": 540,
+      "alt": "Video: a person drawn in white blocks on a black grid moves along with me, arms out, hands on hips, fingers counted; the small camera picture in the corner shows me with the detected skeleton."
     },
     "more": [
       "A Mac app that turns your whole body into a grid of white blocks on black, live from the camera. Up to two people and four hands at once.",

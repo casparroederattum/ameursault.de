@@ -121,12 +121,40 @@
     return img;
   }
 
+  // A video instead of a cover picture: it plays once by itself the first time the card is
+  // well in view, and after that only while the mouse is over the card. No sound, no controls.
+  // With "reduce motion" it never starts by itself; until it plays, the first frame shows.
+  function coverVideo(im, card) {
+    var v = document.createElement("video");
+    v.className = "cover";
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    v.preload = "none";
+    v.poster = im.src;
+    v.width = im.width; v.height = im.height;
+    v.setAttribute("aria-label", im.alt || "");
+    v.src = im.video;
+    function play() { if (v.ended) v.currentTime = 0; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+    if (!calm && "IntersectionObserver" in window) {
+      var once = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        once.disconnect();
+        play();
+      }, { threshold: 0.6 });
+      once.observe(v);
+    }
+    card.addEventListener("mouseenter", play);
+    card.addEventListener("mouseleave", function () { v.pause(); });
+    return v;
+  }
+
   function cardFor(p, i) {
     var li = make("li", "reveal");
     li.style.transitionDelay = (i % 2) * 80 + "ms"; // neighbours arrive one after another
     // <article> keeps the heading a real heading; the title button opens the overlay.
     var card = make("article", "card");
-    if (p.image) {
+    if (p.image && p.image.video) card.appendChild(coverVideo(p.image, card));
+    else if (p.image) {
       var cover = picture(p.image, "lazy");
       cover.className = "cover";
       card.appendChild(cover);
