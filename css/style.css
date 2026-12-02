@@ -124,8 +124,23 @@ button { font: inherit; color: inherit; }
 }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
-.about { padding-top: 8px; }
-.about p { font-size: 0.95rem; }
+/* The About text sits in an upright dark grey ellipse, in white. The ellipse is about
+   √2 times the text block in both directions, so even the corners of the text fit inside.
+   It reaches 22 % of the text height above and below; page.js measures the text (--h)
+   so the margins leave exactly that room. */
+.about {
+  position: relative; z-index: 0;
+  width: min(68vw, 36ch); margin: calc(var(--h, 52rem) * 0.22) auto;
+  font-size: 0.88rem; color: var(--paper);
+}
+.about::before {
+  content: ""; position: absolute; z-index: -1;
+  inset: -22%;   /* top/bottom: % of the text height, left/right: % of its width */
+  border-radius: 50%;
+  background: var(--accent);
+}
+.about p:last-child { margin-bottom: 0; }
+.about ::selection { background: var(--paper); color: var(--accent); }
 
 @media (min-width: 860px) {
   .hero-grid {
@@ -135,7 +150,7 @@ button { font: inherit; color: inherit; }
   }
   .name { grid-area: name; }
   .tags { grid-area: tags; }
-  .about { grid-area: about; padding-top: 28px; }
+  .about { grid-area: about; margin-inline: 0; font-size: 0.95rem; } /* left, so the ellipse clears the arm */
   .stage { grid-area: stage; align-self: start; margin-top: 8px; }
 }
 
