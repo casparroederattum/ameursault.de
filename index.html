@@ -44,7 +44,7 @@
 
   <!-- Preload the fonts, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
@@ -59,8 +59,16 @@
     <!-- Section 1 -->
     <section class="sec hero" id="hello" aria-labelledby="name">
       <div class="hero-grid">
-        <!-- My name in my own handwriting (cut out of an iPad note, black ink on transparent). -->
-        <h1 id="name" class="name"><img src="img/name.webp" width="1303" height="324" alt="Caspar Röder"></h1>
+        <!-- My name in my own handwriting (cut out of an iPad note, black ink on transparent),
+             and a hand-drawn arrow from it to a photo of me. Beside the name on wide screens, under it on phones. -->
+        <div class="title">
+          <h1 id="name" class="name"><img src="img/name.webp" width="1303" height="324" alt="Caspar Röder"></h1>
+          <figure class="me">
+            <img class="me-arrow" src="img/arrow.webp" width="976" height="297" alt="">
+            <img class="me-photo" src="img/me-printers.webp" width="720" height="540"
+                 alt="Selfie of me in a maker space, next to two Prusa XL 3D printers.">
+          </figure>
+        </div>
 
         <ul class="tags" aria-label="About me in short">
           <li>Information Engineering</li>

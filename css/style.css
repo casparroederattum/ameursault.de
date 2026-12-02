@@ -119,6 +119,13 @@ button { font: inherit; color: inherit; }
 .hero-grid { display: grid; gap: 24px; }
 .name { font-size: 2.9rem; line-height: 1; } /* the size only matters if the image does not load */
 .name img { display: block; width: min(100%, 600px); height: auto; } /* my handwriting */
+
+/* The hand-drawn arrow from my name to a photo of me. Sizes are % of .me's width, so the
+   arrow's tip always lands in the middle of the photo's left edge. Phones: under the name,
+   the arrow starting below it and pointing down-right to the photo. */
+.me { display: flex; align-items: flex-start; max-width: 520px; margin: -4px 0 0; padding-left: 12%; } /* max: not too big on tablets */
+.me-arrow { width: 38%; height: auto; margin-top: 11%; flex: none; }
+.me-photo { width: 56%; height: auto; margin-left: 3%; flex: none; transform: rotate(2deg); }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
 /* The About text: centred lines,
@@ -147,7 +154,10 @@ html:not(.js) .signature { display: none; }
     grid-template-rows: auto auto auto 1fr;  /* the signature row takes the rest, so it ends with the text */
     column-gap: 56px;
   }
-  .name { grid-area: name; }
+  .title { grid-area: name; display: flex; align-items: center; gap: 4px; }
+  .name { flex: 0 1 600px; min-width: 0; }
+  .name img { width: 100%; }
+  .me { flex: none; width: 300px; max-width: none; margin: 0; padding: 0; } /* beside the name */
   .tags { grid-area: tags; }
   .about { grid-area: about; margin-inline: 0; padding-top: 8px; }
   .stage { grid-area: stage; align-self: start; margin-top: 8px; }
