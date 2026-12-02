@@ -1,6 +1,6 @@
 [
   {
-    "title": "Body Hand Grid",
+    "title": "Computer Vision Body Detection",
     "group": "Computer Vision",
     "line": "Stand in front of the camera and turn into a figure of white blocks, fingers included.",
     "image": {
@@ -59,7 +59,7 @@
     ]
   },
   {
-    "title": "Frugal Site Check",
+    "title": "Storm Damage Check for Businesses",
     "group": "Computer Vision",
     "line": "Film a walk around your business, learn what a storm would hit first.",
     "image": {
