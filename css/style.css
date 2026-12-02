@@ -1,4 +1,4 @@
-/* ameursault.de: black on white, no other colour. Set in JetBrains Mono,
+/* ameursault.de: black on white; the only colour is TUM blue on the Lego bricks. Set in JetBrains Mono,
    the name in a narrow old-style serif. */
 
 /* JetBrains Mono (the IntelliJ font) for all text, self-hosted (OFL, from
@@ -125,7 +125,7 @@ button { font: inherit; color: inherit; }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
 /* The About text: block text, the last line of each paragraph centred,
-   with a Lego brick (2x4, from the side) above and below it. */
+   with a Lego brick (2x4, from the side) above and below it, in TUM blue (#3070B3). */
 .about {
   width: min(100%, 36ch); margin: 0 auto;
   text-align: justify; text-align-last: center;
@@ -134,7 +134,7 @@ button { font: inherit; color: inherit; }
 .about::before, .about::after {
   content: ""; display: block;
   width: 96px; height: 34px; margin: 0 auto;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 34' fill='%23333'%3E%3Crect x='4.8' width='14.4' height='6' rx='1'/%3E%3Crect x='28.8' width='14.4' height='6' rx='1'/%3E%3Crect x='52.8' width='14.4' height='6' rx='1'/%3E%3Crect x='76.8' width='14.4' height='6' rx='1'/%3E%3Crect y='5' width='96' height='29' rx='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 34' fill='%233070B3'%3E%3Crect x='4.8' width='14.4' height='6' rx='1'/%3E%3Crect x='28.8' width='14.4' height='6' rx='1'/%3E%3Crect x='52.8' width='14.4' height='6' rx='1'/%3E%3Crect x='76.8' width='14.4' height='6' rx='1'/%3E%3Crect y='5' width='96' height='29' rx='1.5'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 .about::before { margin-bottom: 28px; }
 .about::after { margin-top: 28px; }
