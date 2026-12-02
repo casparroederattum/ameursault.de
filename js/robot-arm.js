@@ -1,9 +1,9 @@
-// A 3D robot arm next to a Jenga tower, drawn with zeros and ones, in the spirit of the spinning
-// ASCII donut. For every character cell we shoot one ray into a small scene of boxes and
-// cylinders, take the surface it hits first and ask how much light falls on it: bright spots
-// become a light 1, dark spots a heavy 0, and so do the outlines. The arm pulls a block out of the
-// tower a little, pushes it back and comes to rest after a few seconds. Drag sideways to turn
-// the scene, tap (or Enter/Space) to pause it or to set it going again.
+// A tree drops a leaf, and a 3D robot arm below catches it, all drawn with zeros and ones in the
+// spirit of the spinning ASCII donut. For every character cell we shoot one ray into a small scene
+// of boxes, cylinders and balls, take the surface it hits first and ask how much light falls on
+// it: bright spots become a light 1, dark spots a heavy 0, and so do the outlines. Once the leaf
+// is caught, everything comes to rest. Drag sideways to turn the scene, tap (or Enter/Space) to
+// pause, or to let the next leaf fall.
 (function () {
   var button = document.getElementById("arm");
   if (!button) return;
@@ -11,11 +11,11 @@
   var ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  var COLS = 104, ROWS = 56;
+  var COLS = 96, ROWS = 60;
   var CELL = 1.6;                 // a character cell is this much taller than wide
-  var UNIT = COLS / 4.05;         // cells per unit of the 3D world: 4.05 units fit across
-  var MID = { x: 0, y: 1.18 };    // the point of the world in the middle of the picture
-  var TILT = 0.3;                 // we look down on the scene a little
+  var UNIT = COLS / 3.9;          // cells per unit of the 3D world: 3.9 units fit across
+  var MID = { x: 0.02, y: 1.62 }; // the point of the world in the middle of the picture
+  var TILT = 0.22;                // we look down on the scene a little
   var FPS = 30;
 
   // --- tiny 3D maths: a frame is a rotation (3x3, row by row) and a position ---
@@ -38,72 +38,87 @@
   function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }
   function rotZ(a) { var c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; }
   var LYING = rotX(Math.PI / 2);  // turns an upright cylinder so it lies along z, like a joint
+  var SIDEWAYS = rotZ(Math.PI / 2);
 
   function soft(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+  function mix(a, b, k) { return a + (b - a) * k; }
 
-  // --- the tower: layers of three blocks, every layer lies across the one below ---
-  var TOWER = 1.28, LONG = 0.44, WIDE = 0.142, TALL = 0.135, LAYERS = 8;
-  var STEP = 0.28;                // from one layer to the next
-  var PULLED = 4;                 // the arm works on the middle block of this layer
-  var OUT = 0.3;                  // how far that block sticks out from the start
-  var GONE = { "2,2": 1, "6,0": 1, "7,1": 1 }; // blocks that somebody has already taken (layer, place)
-  function tower(box, scene, pull) {
-    for (var layer = 0; layer < LAYERS; layer++) for (var i = 0; i < 3; i++) {
-      if (GONE[layer + "," + i]) continue;
-      var side = (i - 1) * 0.297, along = layer % 2 === 0, y = TALL + layer * STEP;
-      var slip = 0.02 * Math.sin(layer * 7.3 + i * 4.1); // nobody stacks them perfectly
-      if (layer === PULLED && i === 1) slip = -OUT - pull;
-      var tone = 0.75 + 0.15 * ((layer * 2 + i) % 3);
-      if (along) box(scene, TOWER + slip, y, side, LONG, TALL, WIDE, tone);
-      else box(scene, TOWER + side, y, slip, WIDE, TALL, LONG, tone);
-    }
-  }
+  // --- the tree: a trunk, three branches and a crown of round clumps ---
+  var TREE = 0.95;
+  var CROWN = [ // x, y, z, radius, how light
+    [0.55, 2.3, 0.1, 0.36, 0.95], [0.95, 2.22, 0.18, 0.4, 0.8], [1.38, 2.32, 0.05, 0.36, 0.9],
+    [0.4, 2.65, -0.05, 0.34, 1.05], [0.8, 2.7, 0.22, 0.42, 1.0], [1.25, 2.72, 0.12, 0.4, 0.85],
+    [1.62, 2.6, -0.1, 0.3, 0.95], [0.62, 3.02, 0.05, 0.36, 1.1], [1.05, 3.1, 0.1, 0.38, 0.95],
+    [1.45, 2.98, -0.05, 0.32, 1.05], [0.88, 2.45, -0.3, 0.42, 0.75], [1.2, 2.5, -0.3, 0.4, 0.8]
+  ];
 
-  // --- the arm, part by part ---
-  var LOOP = 5.25;                // everything repeats after this time, so it rests where it began
-  var BASE = -1.42, UPPER = 1.3, FORE = 1.1;
+  // --- the arm ---
+  var END = 5.25;                 // the whole story takes this long; then it rests
+  var BASE = -1.3, UPPER = 1.25, FORE = 1.05, GRIP = 0.6; // GRIP: from the wrist to the middle of the fingers
+  var CATCH = 3.6;                // the moment the leaf lands in the hand
   function build(t, spin) {
-    var parts = [];
-    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone, block: !!tone }); }
-    function cyl(f, x, y, z, radius, half, lying) {
+    var parts = [], group = 0;
+    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone, group: group }); }
+    function ball(f, x, y, z, rx, ry, rz, tone) { parts.push({ f: move(f, x, y, z), ball: [rx, ry, rz], tone: tone, group: group }); }
+    function cyl(f, x, y, z, radius, half, lying, tone) {
       var g = move(f, x, y, z);
-      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half });
+      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half, tone: tone, group: group });
     }
-    var phase = (t % LOOP) / LOOP;
-    var near = soft(phase / 0.2) - soft((phase - 0.8) / 0.2);            // hand at the block
-    var shut = soft((phase - 0.18) / 0.1) - soft((phase - 0.74) / 0.1);  // fingers closed
-    var pull = 0.34 * (soft((phase - 0.3) / 0.18) - soft((phase - 0.54) / 0.18));
+    var scene = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotY(spin));
 
-    // Where the wrist has to be, and the two angles that bring it there.
-    var dx = TOWER - LONG - OUT - pull + 0.2 - 0.9 - 0.2 * (1 - near) - BASE;
-    var dy = TALL + PULLED * STEP - 0.87 + 0.16 * (1 - near);
-    var d = Math.hypot(dx, dy);
-    var shoulder = -Math.atan2(dx, dy) + Math.acos((UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d));
+    // tree
+    group = 1;
+    cyl(scene, TREE, 0.6, 0, 0.17, 0.6, false, 0.62);
+    cyl(scene, TREE, 1.6, 0, 0.13, 0.42, false, 0.62);
+    [[-0.7, 0.62], [0.55, 0.5], [0.1, 0.62]].forEach(function (b) { // lean, length
+      cyl(turn(move(scene, TREE, 1.75, 0), rotZ(b[0])), 0, b[1] / 2, 0, 0.06, b[1] / 2, false, 0.62);
+    });
+    group = 2;
+    CROWN.forEach(function (c) { ball(scene, c[0], c[1], c[2], c[3], c[3] * 0.92, c[3], c[4]); });
+    group = 3; // two leaves that fell earlier
+    ball(scene, 1.5, 0.02, 0.35, 0.12, 0.02, 0.08, 1.2);
+    ball(turn(move(scene, 0.4, 0.02, 0.45), rotY(1)), 0, 0, 0, 0.12, 0.02, 0.08, 1.2);
+
+    // Where the hand goes: it follows the falling leaf and is right below it when it lands.
+    var sway = 0.3 * Math.sin(2.1 * t) * (1 - soft(t / CATCH)) ;
+    var leafX = 0.18 + sway;
+    var follow = soft(t / 2.6);
+    var gx = mix(-0.25, leafX, follow);
+    var gy = mix(1.4, 1.66, soft(t / CATCH)) + 0.08 * soft((t - CATCH - 0.4) / 1.2); // lifts it a little after the catch
+    var shut = soft((t - CATCH + 0.05) / 0.35);
+
+    var dx = gx - BASE, dy = gy - GRIP - 0.87, d = Math.hypot(dx, dy);
+    var shoulder = -Math.atan2(dx, dy) + Math.acos(Math.min(1, (UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d)));
     var ex = dx + UPPER * Math.sin(shoulder), ey = dy - UPPER * Math.cos(shoulder); // from the elbow to the wrist
     var elbow = -Math.atan2(ex, ey) - shoulder;
-    var wrist = -Math.PI / 2 - shoulder - elbow + 0.25 * (1 - near);     // the hand points at the tower
+    var wrist = -shoulder - elbow;                                    // the hand points straight up
 
-    var scene = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotY(spin));
-    tower(box, scene, pull);
-
+    group = 4;
     var base = move(scene, BASE, 0, 0);
     box(base, 0, 0.1, 0, 0.5, 0.1, 0.44);
     cyl(base, 0, 0.36, 0, 0.34, 0.17, false);
     box(base, 0, 0.67, 0, 0.24, 0.2, 0.28);
     cyl(base, 0, 0.87, 0, 0.24, 0.36, true);
-
     var upper = turn(move(base, 0, 0.87, 0), rotZ(shoulder));
-    box(upper, 0, 0.65, 0, 0.13, 0.5, 0.16);
+    box(upper, 0, 0.62, 0, 0.13, 0.48, 0.16);
     cyl(upper, 0, UPPER, 0, 0.21, 0.32, true);
-
     var fore = turn(move(upper, 0, UPPER, 0), rotZ(elbow));
-    box(fore, 0, 0.58, 0, 0.11, 0.45, 0.14);
+    box(fore, 0, 0.55, 0, 0.11, 0.42, 0.14);
     cyl(fore, 0, FORE, 0, 0.17, 0.25, true);
-
     var hand = turn(move(fore, 0, FORE, 0), rotZ(wrist));
-    box(hand, 0, 0.24, 0, 0.26, 0.1, 0.17);
-    box(hand, -0.21, 0.6, 0, 0.065, 0.3, 0.12);                                 // fixed finger
-    box(turn(move(hand, 0.21, 0.32, 0), rotZ(-0.3 * (1 - shut))), 0, 0.28, 0, 0.065, 0.3, 0.12); // moving finger
+    box(hand, 0, 0.2, 0, 0.42, 0.09, 0.17);
+    box(turn(move(hand, -0.36, 0.26, 0), rotZ(0.32 * (1 - shut))), 0, 0.3, 0, 0.06, 0.3, 0.12);   // left finger
+    box(turn(move(hand, 0.36, 0.26, 0), rotZ(-0.32 * (1 - shut))), 0, 0.3, 0, 0.06, 0.3, 0.12);  // right finger
+
+    // the leaf: it hangs on, lets go, sways down and settles into the hand
+    group = 5;
+    var fall = soft((t - 0.35) / (CATCH - 0.35));
+    var ly = t < CATCH ? mix(1.92, gy, Math.pow(fall, 1.15)) : gy;
+    var flutter = (1 - soft((t - CATCH + 0.2) / 0.4));
+    var leaf = turn(turn(turn(move(scene, t < CATCH ? leafX : gx, ly, 0.28 * (1 - soft((t - CATCH + 0.6) / 0.6)) + 0.05), rotZ(0.55 * Math.sin(2.1 * t + 1.2) * flutter)), rotY(t * 0.9 * flutter)), rotX(-0.85));
+    ball(leaf, 0, 0, 0, 0.38, 0.045, 0.21);
+    parts[parts.length - 1].solid = true;                              // drawn as solid black ones
+    parts.push({ f: turn(move(leaf, 0.44, 0, 0), SIDEWAYS), radius: 0.02, half: 0.07, solid: true, group: group });                       // stem
     return parts;
   }
 
@@ -115,7 +130,7 @@
     part.r = r; part.p = p;
     // Ray direction (0, 0, -1) in the part's own axes.
     part.d = [-r[6], -r[7], -r[8]];
-    var reach = part.h ? Math.hypot(part.h[0], part.h[1], part.h[2]) : Math.hypot(part.radius, part.half);
+    var reach = part.ball ? Math.max(part.ball[0], part.ball[1], part.ball[2]) : part.h ? Math.hypot(part.h[0], part.h[1], part.h[2]) : Math.hypot(part.radius, part.half);
     part.reach2 = reach * reach;
   }
   var hit = { t: 0, n: [0, 0, 0] };
@@ -130,6 +145,15 @@
       if (near > far) return false;
     }
     hit.t = near; hit.n = [0, 0, 0]; hit.n[axis] = d[axis] > 0 ? -1 : 1;
+    return true;
+  }
+  function ballHit(o, d, r) {
+    var ox = o[0] / r[0], oy = o[1] / r[1], oz = o[2] / r[2], dx = d[0] / r[0], dy = d[1] / r[1], dz = d[2] / r[2];
+    var a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, q = b * b - a * (ox * ox + oy * oy + oz * oz - 1);
+    if (q < 0) return false;
+    var t = (-b - Math.sqrt(q)) / a, n = [(ox + t * dx) / r[0], (oy + t * dy) / r[1], (oz + t * dz) / r[2]];
+    var l = Math.hypot(n[0], n[1], n[2]);
+    hit.t = t; hit.n = [n[0] / l, n[1] / l, n[2] / l];
     return true;
   }
   function cylHit(o, d, radius, half) { // axis along y
@@ -200,14 +224,14 @@
           var o = [r[0] * dx + r[3] * dy + r[6] * dz,
                    r[1] * dx + r[4] * dy + r[7] * dz,
                    r[2] * dx + r[5] * dy + r[8] * dz];
-          var ok = part.h ? boxHit(o, part.d, part.h) : cylHit(o, part.d, part.radius, part.half);
+          var ok = part.ball ? ballHit(o, part.d, part.ball) : part.h ? boxHit(o, part.d, part.h) : cylHit(o, part.d, part.radius, part.half);
           if (ok && hit.t < first) { first = hit.t; seenPart[i] = k; light[i] = brightness(part, hit.n); }
         }
         depth[i] = first;
       }
     }
-    // Then draw. A cell stays empty where two blocks of the tower touch and right
-    // behind the rim of something nearer, so that blocks, arm and tower stand apart.
+    // Then draw. A cell right behind the rim of something nearer stays empty, so that leaf,
+    // arm and tree stand apart.
     // A cell on the rim of a part (its neighbour sees something clearly behind it) is outline.
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (row = 0, i = 0; row < ROWS; row++) {
@@ -219,10 +243,10 @@
           if (seenPart[j] === seenPart[i]) return;
           var other = parts[seenPart[j]];
           if (depth[j] > near) rim = true;
-          if (me.block && other && other.block && j > i) gap = true;
-          if (other && !other.block !== !me.block && depth[j] < depth[i] - 0.12) gap = true;
+          if (other && other.group !== me.group && depth[j] < depth[i] - 0.12) gap = true;
         });
         if (gap) continue;
+        if (me.solid) { ctx.drawImage(atlas, cw, 0, cw, ch, col * cw, row * ch, cw, ch); continue; }
         var one = !rim && light[i] * 16 > BAYER[(row % 4) * 4 + col % 4] + 0.5 ? 1 : 0;
         var shade = rim ? 0 : 1 + Math.min(SHADES.length - 2, Math.floor(light[i] * (SHADES.length - 1)));
         ctx.drawImage(atlas, one * cw, shade * ch, cw, ch, col * cw, row * ch, cw, ch);
@@ -230,13 +254,13 @@
     }
   }
 
-  // --- time: only runs while the arm is on screen and not paused ---
+  // --- time: only runs while the scene is on screen and not paused ---
   var MOVES = 4, SLOWS = 2.5;     // seconds at full speed, then seconds to come to rest
   var ran = 0;                    // how long it has been moving
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var t = 0, turned = 0, last = 0, raf = 0, seen = true, paused = calm, drag = null;
-  // It swings from side to side; dragging adds a turn on top.
-  function paint() { draw(t, -0.22 + 0.14 * Math.sin(t / LOOP * 2 * Math.PI) + turned); }
+  var t = calm ? END : 0, turned = 0, last = 0, raf = 0, seen = true, paused = calm, drag = null;
+  // It sways from side to side; dragging adds a turn on top.
+  function paint() { var s = Math.min(t, END); draw(s, -0.12 + 0.12 * Math.sin(s / END * 2 * Math.PI) + turned); }
   function tick(now) {
     raf = requestAnimationFrame(tick);
     if (last && now - last < 1000 / FPS - 2) return;
@@ -277,7 +301,7 @@
   button.addEventListener("click", function (ev) {
     if (swallow && ev.detail) { swallow = false; return; }
     paused = !paused;
-    if (!paused) ran = 0;
+    if (!paused) { if (ran >= MOVES + SLOWS || t >= END) t = 0; ran = 0; } // a new leaf
     update();
   });
 

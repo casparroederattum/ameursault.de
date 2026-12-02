@@ -13,10 +13,10 @@
   <meta property="og:url" content="https://ameursault.de/">
   <meta property="og:title" content="Caspar Röder">
   <meta property="og:description" content="Information Engineering at TUM Heilbronn. I build something every week and write about what I learn.">
-  <meta property="og:image" content="https://ameursault.de/img/og-jenga-white.jpg">
+  <meta property="og:image" content="https://ameursault.de/img/og-tree.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The name Caspar Röder next to a robot arm and a Jenga tower, drawn with zeros and ones, black on white.">
+  <meta property="og:image:alt" content="The name Caspar Röder next to a tree and a robot arm catching a falling leaf, drawn with zeros and ones, black on white.">
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- Tells search engines who this page is about, so a search for the name finds it. -->
@@ -43,12 +43,12 @@
   <!-- Preload the fonts, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/newsreader-narrow.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
-  <script src="js/robot-arm.js?v=18" defer></script>
-  <script src="js/page.js?v=18" defer></script>
+  <script src="js/robot-arm.js?v=19" defer></script>
+  <script src="js/page.js?v=19" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -66,10 +66,10 @@
           <li>Robotics in Healthcare, eventually</li>
         </ul>
 
-        <!-- A robot arm and a Jenga tower made of zeros and ones, drawn by js/robot-arm.js. -->
+        <!-- A tree and a robot arm that catches a falling leaf, made of zeros and ones, drawn by js/robot-arm.js. -->
         <figure class="stage">
-          <button class="arm" id="arm" type="button" aria-pressed="false" aria-label="Pause the animation: a robot arm next to a Jenga tower, drawn with zeros and ones">
-            <canvas width="1040" height="896" aria-hidden="true"></canvas>
+          <button class="arm" id="arm" type="button" aria-pressed="false" aria-label="Pause the animation: a tree drops a leaf and a robot arm below catches it, drawn with zeros and ones">
+            <canvas width="960" height="960" aria-hidden="true"></canvas>
           </button>
         </figure>
 
