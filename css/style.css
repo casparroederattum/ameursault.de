@@ -124,12 +124,11 @@ button { font: inherit; color: inherit; }
 }
 .tags { display: flex; flex-wrap: wrap; gap: 4px 1.6em; }
 .tags li { font-size: 0.72rem; }
-/* The About text: block text, the last line of each paragraph centred,
+/* The About text: centred lines,
    with a Lego brick (2x4, from the side) above and below it, in TUM blue (#3070B3). */
 .about {
   width: min(100%, 36ch); margin: 0 auto;
-  text-align: justify; text-align-last: center;
-  hyphens: auto; -webkit-hyphens: auto;  /* fewer wide gaps in the narrow column */
+  text-align: center;  /* centred, not justified: block text stretched the spaces in this narrow mono column */
 }
 .about::before, .about::after {
   content: ""; display: block;
