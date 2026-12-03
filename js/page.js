@@ -25,6 +25,38 @@
   }
   document.querySelectorAll(".reveal").forEach(reveal);
 
+  // --- section bar: mark the section whose heading has passed the middle of the screen ---
+  var tocLinks = document.querySelectorAll(".toc a");
+  if (tocLinks.length) {
+    var ids = [], byId = {};
+    tocLinks.forEach(function (a) { var id = a.getAttribute("href").slice(1); ids.push(id); byId[id] = a; });
+    var mark = function (id) {
+      tocLinks.forEach(function (a) { a.classList.remove("on"); a.removeAttribute("aria-current"); });
+      byId[id].classList.add("on");
+      byId[id].setAttribute("aria-current", "location");
+    };
+    // After a click the clicked section stays marked until the jump has stopped, even when the
+    // page can't scroll far enough to bring it to the middle (Papers and Links near the end).
+    var held = false, holdTimer;
+    var update = function () {
+      if (held) { clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = false; }, 200); return; }
+      var line = window.innerHeight * 0.45, cur = ids[0];
+      ids.forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) cur = id; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = ids[ids.length - 1];
+      mark(cur);
+    };
+    tocLinks.forEach(function (a) {
+      a.addEventListener("click", function () { held = true; holdTimer = setTimeout(function () { held = false; }, 1000); mark(a.getAttribute("href").slice(1)); });
+    });
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; update(); });
+    }, { passive: true });
+    update();
+  }
+
   // --- signature: draws itself the first time it scrolls into view, then stays ---
   // img/signature.png holds the ink in red and, in green, when each pixel was drawn
   // (0 to 255 over the 1.73 s it took me, taken from a screen recording).
@@ -122,13 +154,12 @@
   }
 
   // A cover with a video: the picture (im.src) always shows; the video lies on top of it and
-  // is only visible while it plays. It plays once by itself the first time the card is well in
-  // view, and after that only while the mouse is over the card (on screens with a mouse).
-  // No sound, no controls. With "reduce motion", or when the phone blocks videos that start by
-  // themselves (e.g. iPhone low power mode), the picture simply stays.
+  // is only visible while the mouse is over the card. No sound, no controls.
+  // Screens without a mouse (phones, tablets) and "reduce motion" only get the picture.
   function coverVideo(im, card) {
-    var box = make("div", "cover cover-media");
     var still = picture(im, "lazy");
+    if (calm || !window.matchMedia("(hover: hover)").matches) { still.className = "cover"; return still; }
+    var box = make("div", "cover cover-media");
     var v = document.createElement("video");
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
@@ -144,18 +175,8 @@
     function stop() { v.pause(); box.classList.remove("on"); }
     v.addEventListener("playing", function () { box.classList.add("on"); });
     v.addEventListener("ended", function () { box.classList.remove("on"); });
-    if (!calm && "IntersectionObserver" in window) {
-      var once = new IntersectionObserver(function (entries) {
-        if (!entries[0].isIntersecting) return;
-        once.disconnect();
-        play();
-      }, { threshold: 0.6 });
-      once.observe(box);
-    }
-    if (window.matchMedia("(hover: hover)").matches) {
-      card.addEventListener("mouseenter", play);
-      card.addEventListener("mouseleave", stop);
-    }
+    card.addEventListener("mouseenter", play);
+    card.addEventListener("mouseleave", stop);
     return box;
   }
 

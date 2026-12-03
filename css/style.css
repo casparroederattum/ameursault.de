@@ -69,6 +69,39 @@ button { font: inherit; color: inherit; }
 }
 .skip:focus { top: 12px; }
 
+/* ---------- section bar (the jump links) ---------- */
+.toc { position: fixed; z-index: 5; }
+.toc ol { display: flex; }
+.toc a {
+  position: relative; display: block;
+  font-size: 0.62rem; font-weight: 500; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase;
+  text-decoration: none; color: var(--ink); opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.toc a:hover, .toc a.on { opacity: 1; }
+.toc a.on { font-weight: 700; }
+.sec { scroll-margin-top: 56px; } /* a jump lands with the section label just below the top bar */
+
+/* Wide screens: the labels sit in the margin at the right, next to a thin black bar;
+   a short black tick on the bar marks the section you are in. */
+@media (min-width: 1240px) {
+  .toc { right: 28px; top: 50%; transform: translateY(-50%); }
+  .toc ol { flex-direction: column; gap: 16px; padding: 6px 14px 6px 0; border-right: 2px solid var(--ink); text-align: right; }
+  .toc a { padding: 2px 0; }
+  .toc a.on::after { content: ""; position: absolute; top: 50%; right: -22px; width: 10px; height: 2px; margin-top: -1px; background: var(--ink); }
+  .sec { scroll-margin-top: 24px; }
+}
+/* Narrower screens (tablets, phones): one row along the top, the thin black bar under it,
+   the section you are in underlined. Scrolls sideways if it doesn't fit. */
+@media (max-width: 1239px) {
+  .toc { top: 0; left: 0; right: 0; background: var(--paper); border-bottom: 2px solid var(--ink); }
+  .toc ol { gap: 22px; justify-content: center; overflow-x: auto; scrollbar-width: none; padding: 11px 16px 9px; white-space: nowrap; }
+  .toc ol::-webkit-scrollbar { display: none; }
+  .toc a { padding: 2px 0; }
+  .toc a.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .page { padding-top: 36px; } /* room for the bar */
+}
+
 /* ---------- page ---------- */
 .page {
   position: relative;
