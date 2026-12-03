@@ -192,10 +192,16 @@
       card.appendChild(cover);
     }
     var h4 = make("h4");
-    var open = make("button", null, p.title);
-    open.type = "button";
-    open.setAttribute("aria-haspopup", "dialog");
-    open.addEventListener("click", function () { openProject(p, open); });
+    var open;
+    if (p.page) {  // a project with its own page: the title is a link to it, no overlay
+      open = make("a", null, p.title);
+      open.href = p.page;
+    } else {
+      open = make("button", null, p.title);
+      open.type = "button";
+      open.setAttribute("aria-haspopup", "dialog");
+      open.addEventListener("click", function () { openProject(p, open); });
+    }
     h4.appendChild(open);
     card.appendChild(h4);
     card.appendChild(make("p", null, p.line));
