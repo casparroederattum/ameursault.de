@@ -463,7 +463,7 @@ h2 {
 /* A project's own page (so-101.html) */
 .project .lead { font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
 .project figure { margin: 28px 0; }
-.project figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.project figure img, .project figure video { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--ink); }
 .project figure.small { max-width: 400px; }
 .project figcaption { margin-top: 10px; font-size: 0.84rem; line-height: 1.45; }
 .project .sheet-links { margin-top: 32px; }
