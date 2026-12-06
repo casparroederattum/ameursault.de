@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg?v=6" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=6" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=6">
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=47">
 </head>
 <body>
 <main class="page legal project">
@@ -28,6 +28,17 @@
   <figure>
     <video controls playsinline preload="metadata" width="1558" height="720" poster="img/so101-day2.webp" src="img/so101-day2.mp4?v=3"></video>
     <figcaption>Day 2/28: Built the follower arm and recorded my first teleop demos with the SO-101: 2 cameras, a black leader arm and a white follower arm. <a href="https://x.com/ameursault007/status/2129331139185688602" target="_blank" rel="noopener">On X ↗</a></figcaption>
+  </figure>
+  <figure>
+    <img src="img/so101-day3.webp" width="1600" height="1200" loading="lazy" alt="My desk from above: the white follower arm and the black leader arm on a world-map desk mat, a small reading lamp behind them, a laptop showing both camera views, and a printed paper about lighting. Handwritten on the photo: &quot;Need more light!&quot;, pointing at the lamp.">
+    <figcaption>
+      <p>Day 3/28: Teaching a robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2129719036590322054" target="_blank" rel="noopener">On X ↗</a></p>
+      <p>Lighting plays a big role for physical AI and can change how successful the robot is.</p>
+      <p>The basic idea for robotic arms in general is that the less the environment changes, the more successful the arm is. That's especially true for the pixel brightness of the scene. That's why you want consistent pixel brightness across all episodes -&gt; and thus a consistent light source.</p>
+      <p>That being said, my light is probably not very good, for two reasons: it's not diffused, and it's not very bright. So the arm suddenly gets a lot of light, and then not much.</p>
+      <p>At the same time I read a paper where the light dropped by about 11.5x and the success rate stayed about the same. But the camera's auto exposure compensated, so the pixel brightness barely changed (about 3%). So I still think a better light is worth it.</p>
+      <p>That's the task for tomorrow: compare my current light with a brighter, more diffused one. I'll record 50 episodes with each and compare the success rates and will see if I should keep the new light or stick to my reading lamp.</p>
+    </figcaption>
   </figure>
   <p>I'm learning imitation learning with the SO-101, a small open-source arm you can 3D-print.</p>
   <p>I've already worked with it in simulation, and in December I'm building the real arm. Then I'll teach it a first task from demonstrations.</p>

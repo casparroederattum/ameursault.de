@@ -466,5 +466,7 @@ h2 {
 .project figure img, .project figure video { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--ink); }
 .project figure.small { max-width: 400px; }
 .project figcaption { margin-top: 10px; font-size: 0.84rem; line-height: 1.45; }
+.project figcaption p { margin: 0 0 0.7em; font-size: inherit; }
+.project figcaption p:first-child { font-weight: 600; }
 .project .sheet-links { margin-top: 32px; }
 .todo { background: none; color: var(--ink); border: 1px dashed var(--accent); padding: 0 4px; }
