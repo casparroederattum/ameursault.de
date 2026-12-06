@@ -1,10 +1,83 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- A compass in black and white: a ring and a needle pointing north-east. -->
+  <!-- A compass in black and white: a bezel, 72 tick marks (longer every 30 and 90 degrees), a needle pointing north-east. -->
   <rect width="32" height="32" rx="6" fill="#ffffff"/>
-  <circle cx="16" cy="16" r="12.6" fill="none" stroke="#000000" stroke-width="2.2"/>
-  <g transform="rotate(40 16 16)" stroke="#000000" stroke-width="1.2" stroke-linejoin="round">
-    <path d="M16 6.2L19.6 16H12.4Z" fill="#000000"/>
-    <path d="M16 25.8L19.6 16H12.4Z" fill="#ffffff"/>
+  <circle cx="16" cy="16" r="14.3" fill="none" stroke="#000000" stroke-width="1.6"/>
+  <circle cx="16" cy="16" r="8.6" fill="none" stroke="#000000" stroke-width="0.25"/>
+  <g stroke="#000000" stroke-linecap="butt">
+    <path d="M16 3.4L16 6.1" stroke-width="0.9"/>
+    <path d="M17.1 3.45L17.01 4.44" stroke-width="0.3"/>
+    <path d="M18.19 3.59L18.01 4.58" stroke-width="0.3"/>
+    <path d="M19.26 3.83L19 4.8" stroke-width="0.3"/>
+    <path d="M20.31 4.16L19.97 5.1" stroke-width="0.3"/>
+    <path d="M21.32 4.58L20.9 5.49" stroke-width="0.3"/>
+    <path d="M22.3 5.09L21.35 6.73" stroke-width="0.55"/>
+    <path d="M23.23 5.68L22.65 6.5" stroke-width="0.3"/>
+    <path d="M24.1 6.35L23.46 7.11" stroke-width="0.3"/>
+    <path d="M24.91 7.09L24.2 7.8" stroke-width="0.3"/>
+    <path d="M25.65 7.9L24.89 8.54" stroke-width="0.3"/>
+    <path d="M26.32 8.77L25.5 9.35" stroke-width="0.3"/>
+    <path d="M26.91 9.7L25.27 10.65" stroke-width="0.55"/>
+    <path d="M27.42 10.68L26.51 11.1" stroke-width="0.3"/>
+    <path d="M27.84 11.69L26.9 12.03" stroke-width="0.3"/>
+    <path d="M28.17 12.74L27.2 13" stroke-width="0.3"/>
+    <path d="M28.41 13.81L27.42 13.99" stroke-width="0.3"/>
+    <path d="M28.55 14.9L27.56 14.99" stroke-width="0.3"/>
+    <path d="M28.6 16L25.9 16" stroke-width="0.9"/>
+    <path d="M28.55 17.1L27.56 17.01" stroke-width="0.3"/>
+    <path d="M28.41 18.19L27.42 18.01" stroke-width="0.3"/>
+    <path d="M28.17 19.26L27.2 19" stroke-width="0.3"/>
+    <path d="M27.84 20.31L26.9 19.97" stroke-width="0.3"/>
+    <path d="M27.42 21.32L26.51 20.9" stroke-width="0.3"/>
+    <path d="M26.91 22.3L25.27 21.35" stroke-width="0.55"/>
+    <path d="M26.32 23.23L25.5 22.65" stroke-width="0.3"/>
+    <path d="M25.65 24.1L24.89 23.46" stroke-width="0.3"/>
+    <path d="M24.91 24.91L24.2 24.2" stroke-width="0.3"/>
+    <path d="M24.1 25.65L23.46 24.89" stroke-width="0.3"/>
+    <path d="M23.23 26.32L22.65 25.5" stroke-width="0.3"/>
+    <path d="M22.3 26.91L21.35 25.27" stroke-width="0.55"/>
+    <path d="M21.32 27.42L20.9 26.51" stroke-width="0.3"/>
+    <path d="M20.31 27.84L19.97 26.9" stroke-width="0.3"/>
+    <path d="M19.26 28.17L19 27.2" stroke-width="0.3"/>
+    <path d="M18.19 28.41L18.01 27.42" stroke-width="0.3"/>
+    <path d="M17.1 28.55L17.01 27.56" stroke-width="0.3"/>
+    <path d="M16 28.6L16 25.9" stroke-width="0.9"/>
+    <path d="M14.9 28.55L14.99 27.56" stroke-width="0.3"/>
+    <path d="M13.81 28.41L13.99 27.42" stroke-width="0.3"/>
+    <path d="M12.74 28.17L13 27.2" stroke-width="0.3"/>
+    <path d="M11.69 27.84L12.03 26.9" stroke-width="0.3"/>
+    <path d="M10.68 27.42L11.1 26.51" stroke-width="0.3"/>
+    <path d="M9.7 26.91L10.65 25.27" stroke-width="0.55"/>
+    <path d="M8.77 26.32L9.35 25.5" stroke-width="0.3"/>
+    <path d="M7.9 25.65L8.54 24.89" stroke-width="0.3"/>
+    <path d="M7.09 24.91L7.8 24.2" stroke-width="0.3"/>
+    <path d="M6.35 24.1L7.11 23.46" stroke-width="0.3"/>
+    <path d="M5.68 23.23L6.5 22.65" stroke-width="0.3"/>
+    <path d="M5.09 22.3L6.73 21.35" stroke-width="0.55"/>
+    <path d="M4.58 21.32L5.49 20.9" stroke-width="0.3"/>
+    <path d="M4.16 20.31L5.1 19.97" stroke-width="0.3"/>
+    <path d="M3.83 19.26L4.8 19" stroke-width="0.3"/>
+    <path d="M3.59 18.19L4.58 18.01" stroke-width="0.3"/>
+    <path d="M3.45 17.1L4.44 17.01" stroke-width="0.3"/>
+    <path d="M3.4 16L6.1 16" stroke-width="0.9"/>
+    <path d="M3.45 14.9L4.44 14.99" stroke-width="0.3"/>
+    <path d="M3.59 13.81L4.58 13.99" stroke-width="0.3"/>
+    <path d="M3.83 12.74L4.8 13" stroke-width="0.3"/>
+    <path d="M4.16 11.69L5.1 12.03" stroke-width="0.3"/>
+    <path d="M4.58 10.68L5.49 11.1" stroke-width="0.3"/>
+    <path d="M5.09 9.7L6.73 10.65" stroke-width="0.55"/>
+    <path d="M5.68 8.77L6.5 9.35" stroke-width="0.3"/>
+    <path d="M6.35 7.9L7.11 8.54" stroke-width="0.3"/>
+    <path d="M7.09 7.09L7.8 7.8" stroke-width="0.3"/>
+    <path d="M7.9 6.35L8.54 7.11" stroke-width="0.3"/>
+    <path d="M8.77 5.68L9.35 6.5" stroke-width="0.3"/>
+    <path d="M9.7 5.09L10.65 6.73" stroke-width="0.55"/>
+    <path d="M10.68 4.58L11.1 5.49" stroke-width="0.3"/>
+    <path d="M11.69 4.16L12.03 5.1" stroke-width="0.3"/>
+    <path d="M12.74 3.83L13 4.8" stroke-width="0.3"/>
+    <path d="M13.81 3.59L13.99 4.58" stroke-width="0.3"/>
+    <path d="M14.9 3.45L14.99 4.44" stroke-width="0.3"/>
   </g>
-  <circle cx="16" cy="16" r="1.2" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+  <path d="M24.06 7.94 17.48 17.48 14.52 14.52Z" fill="#000000" stroke="#000000" stroke-width="0.5" stroke-linejoin="round"/>
+  <path d="M7.94 24.06 17.48 17.48 14.52 14.52Z" fill="#ffffff" stroke="#000000" stroke-width="0.7" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="1.25" fill="#ffffff" stroke="#000000" stroke-width="0.6"/>
 </svg>
