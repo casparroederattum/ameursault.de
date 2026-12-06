@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- A black 1 (JetBrains Mono, bold) on white. -->
+  <!-- A round blue C (TUM blue, like the Lego bricks) on white. -->
   <rect width="32" height="32" rx="6" fill="#ffffff"/>
-  <path fill="#000000" d="M8.96 27V23.68H14.69V8.35L8.93 12.62V8.65L14 5H18.46V23.68H23.07V27Z"/>
+  <path d="M21.79 9.11A9 9 0 1 0 21.79 22.89" fill="none" stroke="#3070B3" stroke-width="5" stroke-linecap="round"/>
 </svg>
