@@ -469,4 +469,5 @@ h2 {
 .project figcaption p { margin: 0 0 0.7em; font-size: inherit; }
 .project figcaption p:first-child { font-weight: 600; }
 .project .sheet-links { margin-top: 32px; }
+.project .appendix { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
 .todo { background: none; color: var(--ink); border: 1px dashed var(--accent); padding: 0 4px; }
