@@ -38,7 +38,7 @@
       <p>The basic idea for robotic arms in general is that the less the environment changes, the more successful the arm is. That's especially true for the pixel brightness of the scene. That's why you want consistent pixel brightness across all episodes -&gt; and thus a consistent light source.</p>
       <p>That being said, my light is probably not very good, for two reasons: it's not diffused, and it's not very bright. So the arm suddenly gets a lot of light, and then not much.</p>
       <p>At the same time I read a <a href="https://arxiv.org/abs/2611.13810" target="_blank" rel="noopener">paper</a> where the light dropped by about 11.5x and the success rate stayed about the same. But the camera's auto exposure compensated, so the pixel brightness barely changed (about 3%). So I still think a better light is worth it.</p>
-      <p>That's the task for tomorrow: compare my current light with a brighter, more diffused one. I'll record 50 episodes with each and compare the success rates and will see if I should keep the new light or stick to my reading lamp.</p>
+      <p>That's the task for tomorrow: compare my current light with a brighter, more diffused one. I'll record 30 episodes with each and compare the success rates and will see if I should keep the new light or stick to my reading lamp.</p>
     </figcaption>
   </figure>
   <figure>
@@ -51,7 +51,7 @@
     </figcaption>
   </figure>
   <figure class="lamp-chart">
-    <p class="c-legend"><span class="c-key c-key-old"></span>Old lamp (gooseneck) <span class="c-key c-key-new"></span>New lamp (panel)</p>
+    <p class="c-legend"><span class="c-key c-key-old"></span>Old lamp <span class="c-key c-key-new"></span>New lamp</p>
     <div class="charts">
       <svg class="chart" viewBox="0 0 340 250" role="img" aria-label="Brightness on a 0 to 255 scale. Top camera: old lamp 18.8, new lamp 27.7. Wrist camera: old lamp 51.3, new lamp 52.1.">
       <text class="c-title" x="40" y="18">Brightness</text>
