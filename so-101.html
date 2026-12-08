@@ -41,6 +41,18 @@
       <p>That's the task for tomorrow: compare my current light with a brighter, more diffused one. I'll record 50 episodes with each and compare the success rates and will see if I should keep the new light or stick to my reading lamp.</p>
     </figcaption>
   </figure>
+  <figure>
+    <video controls playsinline preload="metadata" width="1280" height="720" poster="img/so101-day4.webp" src="img/so101-day4.mp4"></video>
+    <figcaption>
+      <p>Day 4/28 of teaching a 300$ robot arm to play Jenga. <a href="https://x.com/ameursault007/status/2130218688112394395" target="_blank" rel="noopener">On X ↗</a></p>
+      <p>First demos today: 30 episodes with my old lighting setup, 30 with a new panel lamp. The old lamp alone was too weak, so that setup also needed the ceiling light. The new lamp works on its own, which is better.</p>
+      <p>Brightness didn't change as much as I thought (1.5x on the top camera, same on the wrist cam), but colour did. The old setup is strongly orange (red/blue ratio 2.2), the new one almost neutral (0.9). I'll still have to run the policies and then probably have clearer results on success rate.</p>
+      <p>Tomorrow I will let the trained ACT policies control the arm themselves and look at success rate.</p>
+    </figcaption>
+  </figure>
+  <figure>
+    <img src="img/so101-day4-light.webp" width="1188" height="762" loading="lazy" alt="Two bar charts comparing the old gooseneck lamp with the new panel lamp, 30 demos each. Brightness on a 0 to 255 scale: top camera 18.8 vs 27.7, wrist camera 51.3 vs 52.1. Red/blue ratio (1 is neutral, above is orange): top camera 2.20 vs 0.91, wrist camera 1.52 vs 0.77.">
+  </figure>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
   <figure class="small">
