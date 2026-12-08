@@ -469,5 +469,23 @@ h2 {
 .project figcaption p { margin: 0 0 0.7em; font-size: inherit; }
 .project figcaption p:first-child { font-weight: 600; }
 .project .sheet-links { margin-top: 32px; }
+/* Day 4: the lamp charts, drawn in SVG in the page's own font, black and TUM blue. */
+.lamp-chart .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 24px; }
+.lamp-chart .chart { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font); }
+.lamp-chart .c-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 8px; max-width: none; margin: 0 0 8px; font-size: 0.78rem; }
+.lamp-chart .c-key { display: inline-block; width: 11px; height: 11px; margin-left: 10px; }
+.lamp-chart .c-key-old { background: var(--ink); }
+.lamp-chart .c-key-new { background: #3070B3; }
+.c-title { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.c-sub, .c-tick { font-size: 10.5px; fill: rgba(0, 0, 0, 0.5); }
+.c-cat { font-size: 11.5px; fill: var(--ink); }
+.c-val { font-size: 11.5px; font-weight: 500; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.c-val-old { fill: var(--ink); }
+.c-val-new { fill: #3070B3; }
+.c-old { fill: var(--ink); }
+.c-new { fill: #3070B3; }
+.c-grid { stroke: rgba(0, 0, 0, 0.1); stroke-width: 1; }
+.c-axis { stroke: var(--ink); stroke-width: 1.2; }
+.c-neutral { stroke: rgba(0, 0, 0, 0.45); stroke-width: 1; stroke-dasharray: 4 3; }
 .project .appendix { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
 .todo { background: none; color: var(--ink); border: 1px dashed var(--accent); padding: 0 4px; }
