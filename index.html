@@ -44,7 +44,7 @@
 
   <!-- Preload the fonts, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
@@ -149,8 +149,9 @@
     </section>
 
     <!-- Section 5 -->
-    <section class="sec" id="links" aria-label="Links">
+    <section class="sec" id="links" aria-labelledby="links-h">
       <div class="oar"><span class="label">Links</span></div>
+      <h2 id="links-h">Links</h2>
       <ul class="links reveal">
         <li><a href="https://x.com/ameursault007">X</a></li>
         <li><a href="https://www.linkedin.com/in/caspar-r%C3%B6der-790667312/">LinkedIn</a></li>
@@ -177,5 +178,6 @@
     <p class="sheet-links" id="sheet-links"></p>
   </div>
 </dialog>
+<div class="horizon" aria-hidden="true"></div>
 </body>
 </html>
