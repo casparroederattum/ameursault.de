@@ -82,13 +82,13 @@ button { font: inherit; color: inherit; }
 .toc a.on { font-weight: 700; }
 .sec { scroll-margin-top: 56px; } /* a jump lands with the section label just below the top bar */
 
-/* Wide screens: the labels sit in the margin at the right, next to a thin black bar;
+/* Wide screens: the labels sit in the margin at the left, next to a thin black bar;
    a short black tick on the bar marks the section you are in. */
 @media (min-width: 1240px) {
-  .toc { right: 28px; top: 50%; transform: translateY(-50%); }
-  .toc ol { flex-direction: column; gap: 16px; padding: 6px 14px 6px 0; border-right: 2px solid var(--ink); text-align: right; }
+  .toc { left: 28px; top: 50%; transform: translateY(-50%); }
+  .toc ol { flex-direction: column; gap: 16px; padding: 6px 0 6px 14px; border-left: 2px solid var(--ink); }
   .toc a { padding: 2px 0; }
-  .toc a.on::after { content: ""; position: absolute; top: 50%; right: -22px; width: 10px; height: 2px; margin-top: -1px; background: var(--ink); }
+  .toc a.on::after { content: ""; position: absolute; top: 50%; left: -20px; width: 10px; height: 2px; margin-top: -1px; background: var(--ink); }
   .sec { scroll-margin-top: 24px; }
 }
 /* Narrower screens (tablets, phones): one row along the top, the thin black bar under it,
@@ -147,6 +147,7 @@ button { font: inherit; color: inherit; }
     border-radius: 50%; background: var(--accent);
   }
 }
+@media (min-width: 1240px) and (max-width: 1319px) { .oar::before { display: none; } } /* it would scroll through the section bar */
 
 /* ---------- hero ---------- */
 .hero-grid { display: grid; gap: 24px; }
