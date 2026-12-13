@@ -540,3 +540,6 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
 /* The charts sit on a card: their numbers have an outline in the colour behind them. */
 .lamp-chart .charts { padding: 18px 16px 10px; background: var(--card); border: 1px solid var(--line); }
 .c-val { stroke: var(--card); }
+/* The lighthouse's beam, drawn by js/lighthouse.js. */
+.horizon { position: relative; }
+.beam { position: absolute; left: 0; bottom: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
