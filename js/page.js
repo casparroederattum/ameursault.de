@@ -23,7 +23,7 @@
   function reveal(node) {
     if (revealer) revealer.observe(node); else node.classList.add("in");
   }
-  document.querySelectorAll(".reveal").forEach(reveal);
+  document.querySelectorAll(".reveal, .dots").forEach(reveal);
 
   // --- section bar: mark the section whose heading has passed the middle of the screen ---
   var tocLinks = document.querySelectorAll(".toc a");
