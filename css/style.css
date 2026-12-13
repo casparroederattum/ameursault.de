@@ -525,6 +525,7 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
 .dots-reading  { --at: 0 100%, 38% 0, 100% 14%, 66% 100%; }               /* a wide zigzag */
 .dots-so101    { --at: 12% 3px, 100% 22%, 84% 100%, 0 100%; }             /* a tilted square */
 .sec > h2.dots::before { top: -80px; bottom: -22px; } /* reaches up, so the small label above is inside too */
+.sec > h2.dots-links::before { top: -26px; } /* no small label above this one */
 .me-photo.dots::before { /* three: the arrow has the left side */
   inset: -16px;
   background-image: var(--dot), var(--dot), var(--dot);
