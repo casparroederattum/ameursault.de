@@ -196,15 +196,10 @@ button { font: inherit; color: inherit; }
 .about::after { margin-top: 28px; }
 .about p:last-child { margin-bottom: 0; }
 
-/* The signature (drawn by js/page.js): after the About text on phones, centred like it. */
-.signature { display: block; width: 104px; height: auto; margin: 8px auto 0; }
-html:not(.js) .signature { display: none; }
-
 @media (min-width: 860px) {
   .hero-grid {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-    grid-template-areas: "name name" "tags tags" "about stage" "about sig";
-    grid-template-rows: auto auto auto 1fr;  /* the signature row takes the rest, so it ends with the text */
+    grid-template-areas: "name name" "tags tags" "about stage";
     column-gap: 56px;
   }
   .title { grid-area: name; display: flex; align-items: center; gap: 4px; }
@@ -216,7 +211,6 @@ html:not(.js) .signature { display: none; }
   .tags { grid-area: tags; }
   .about { grid-area: about; margin-inline: 0; padding-top: 8px; }
   .stage { grid-area: stage; align-self: start; margin-top: 8px; }
-  .signature { grid-area: sig; align-self: end; justify-self: center; margin: 0 0 62px; } /* under the arm, ending with the last line of text (above the brick) */
 }
 
 /* ---------- robot-arm stage ---------- */
