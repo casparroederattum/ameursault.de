@@ -514,10 +514,16 @@ h2 {
 h1.dots, h2.dots { width: fit-content; max-width: 100%; }
 .dots::before {
   content: ""; position: absolute; inset: -18px -14px; pointer-events: none;
-  /* two wide apart on top, two closer together below, none quite level */
-  background: var(--dot) 0 2px, var(--dot) 100% 0, var(--dot) 24% 100%, var(--dot) 74% calc(100% - 3px);
-  background-size: 7px 7px; background-repeat: no-repeat;
+  background-image: var(--dot), var(--dot), var(--dot), var(--dot);
+  background-position: var(--at); background-size: 7px 7px; background-repeat: no-repeat;
 }
+/* Always four, but every topic has its own arrangement (x and y on the edge of the box). */
+.dots          { --at: 0 2px, 100% 0, 24% 100%, 74% calc(100% - 3px); }  /* Projects: wide on top, narrow below */
+.dots-writing  { --at: 30% 0, 100% 30%, 64% 100%, 0 46%; }               /* a diamond */
+.dots-science  { --at: 18% 0, 63% 4px, 100% 100%, 0 calc(100% - 5px); }  /* narrow on top, wide below */
+.dots-links    { --at: 44% 0, 100% 16%, 70% 100%, 0 97%; }               /* leaning to the right */
+.dots-reading  { --at: 0 100%, 38% 0, 100% 14%, 66% 100%; }               /* a wide zigzag */
+.dots-so101    { --at: 12% 3px, 100% 22%, 84% 100%, 0 100%; }             /* a tilted square */
 .sec > h2.dots::before { top: -80px; bottom: -22px; } /* reaches up, so the small label above is inside too */
 .me-photo.dots::before { /* three: the arrow has the left side */
   inset: -16px;
