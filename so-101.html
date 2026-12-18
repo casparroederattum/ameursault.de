@@ -130,6 +130,13 @@
       <p>I recorded 50 episodes in total and trained the SO-101 arm with the new gripper on 25, 35 and 50 episodes to see the difference and get a cool result on this. Tomorrow I'm going to check the results of the episodes I recorded.</p>
     </figcaption>
   </figure>
+  <figure>
+    <img src="img/so101-day13.webp" width="1191" height="840" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper (preliminary): 43% with 10 demos, 57% with 25 demos (highlighted in blue), 25% with 50 demos.">
+    <figcaption>
+      <p>Day 13/28: Teaching a 300$ robot arm to play Jenga. <a href="https://x.com/ameursault007/status/2133928590831935816" target="_blank" rel="noopener">On X ↗</a></p>
+      <p>On my SO-101 robot arm, the policy trained on 50 demos actually did worse than the one trained on 25 demos (dropping from 57% to 25%, based on 60 runs and 20 per policy). I know that 20 runs per policy could also just be not enough data, but I probably have to record cleaner demos, because small mistakes in the demos multiply with a larger demo set and confuse the robot instead of helping it&nbsp;)-: If you guys have advice, pls tell me.</p>
+    </figcaption>
+  </figure>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
   <figure class="small">
