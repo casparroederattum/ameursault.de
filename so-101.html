@@ -10,7 +10,10 @@
   <link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=7" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=7">
-  <link rel="stylesheet" href="css/style.css?v=63">
+  <link rel="stylesheet" href="css/style.css?v=72">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" media="(min-width: 1240px)">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
 </head>
 <body>
 <main class="page legal project">
@@ -130,12 +133,30 @@
       <p>I recorded 50 episodes in total and trained the SO-101 arm with the new gripper on 25, 35 and 50 episodes to see the difference and get a cool result on this. Tomorrow I'm going to check the results of the episodes I recorded.</p>
     </figcaption>
   </figure>
-  <figure>
+  <figure class="has-margin-notes">
     <img src="img/so101-day13.webp" width="1191" height="840" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper (preliminary): 43% with 10 demos, 57% with 25 demos (highlighted in blue), 25% with 50 demos.">
     <figcaption>
       <p>Day 13/28: Teaching a 300$ robot arm to play Jenga. <a href="https://x.com/ameursault007/status/2133928590831935816" target="_blank" rel="noopener">On X ↗</a></p>
-      <p>On my SO-101 robot arm, the policy trained on 50 demos actually did worse than the one trained on 25 demos (dropping from 57% to 25%, based on 60 runs and 20 per policy). I know that 20 runs per policy could also just be not enough data, but I probably have to record cleaner demos, because small mistakes in the demos multiply with a larger demo set and confuse the robot instead of helping it&nbsp;)-: If you guys have advice, pls tell me.</p>
+      <p>On my SO-101 robot arm, the policy trained on 50 demos actually did worse than the one trained on 25 demos (dropping from 57% to 25%, based on 60 runs and 20 per policy). I know that <span class="note-anchor" data-note="day13-1">20 runs per policy could also just be not enough data</span>, but I probably have to record cleaner demos, because <span class="note-anchor" data-note="day13-2">small mistakes in the demos multiply with a larger demo set and confuse the robot</span> instead of helping it&nbsp;)-: If you guys have advice, pls tell me.</p>
     </figcaption>
+    <aside class="margin-notes" aria-label="Math margin notes for Day 13">
+      <img class="margin-arrow margin-arrow-top" data-for="day13-1" src="img/arrow-top.png" width="885" height="137" alt="" aria-hidden="true">
+      <div class="margin-note margin-note-top" data-note="day13-1">
+        <div class="margin-note-title">Wilson 95% Confidence Interval</div>
+        <div class="margin-note-math">\[ \text{CI} = \frac{\hat{p} + \frac{z^2}{2n}}{1 + \frac{z^2}{n}} \pm \frac{z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}} \]</div>
+        <p class="margin-note-text">\(\hat{p}\) = success rate, \(n = 20\) runs, \(z = 1.96\).</p>
+        <img class="margin-note-hw margin-note-hw-1" src="img/note1-handwriting.png?v=5" width="2014" height="544" alt="Because 50 demos are not many trials, to approximate the actual success rate we use the Wilson interval, which gives us a realistic success range at a 95% confidence">
+      </div>
+      <img class="margin-arrow margin-arrow-bottom" data-for="day13-2" src="img/arrow-bottom.png" width="801" height="107" alt="" aria-hidden="true">
+      <div class="margin-note margin-note-bottom" data-note="day13-2">
+        <div class="margin-note-title">ACT Loss (CVAE)</div>
+        <div class="margin-note-math">
+          <a class="margin-note-eq-link" href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener" title="Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (arXiv:2304.13705)">\[ \mathcal{L}_{\text{ACT}} = \underbrace{\|\hat{a}_{t:t+k} - a_{t:t+k}\|_1}_{\mathcal{L}_{\text{reconst}}\;\text{(L1 Loss)}} + \beta \cdot \underbrace{D_{\text{KL}}\!\Big(q_\phi(\htmlClass{math-circle}{z} \mid o_t, a_{t:t+k}) \,\|\, \mathcal{N}(0, I)\Big)}_{\mathcal{L}_{\text{KL}}\;\text{(Regularization)}} \]</a>
+        </div>
+        <p class="margin-note-ref"><a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener">Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (arXiv:2304.13705) ↗</a></p>
+        <img class="margin-note-hw margin-note-hw-2" src="img/note2-handwriting.png?v=5" width="2515" height="708" alt="I recorded 50 demos, the ACT Loss equation teaches the robot to accurately copy recorded human actions while kind of compressing individual human variations into a structured latent style (this is represented by the variable z) so the robot executes smooth movements when he is doing the movement by himself">
+      </div>
+    </aside>
   </figure>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
@@ -150,5 +171,6 @@
 </main>
 <div class="horizon" aria-hidden="true"></div>
 <script src="js/lighthouse.js?v=1" defer></script>
+<script src="js/margin-notes.js?v=6" defer></script>
 </body>
 </html>

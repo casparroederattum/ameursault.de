@@ -544,3 +544,149 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
 /* The lighthouse's beam, drawn by js/lighthouse.js. */
 .horizon { position: relative; }
 .beam { position: absolute; left: 0; bottom: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
+
+/* ---------- desktop-only math margin notes (so-101.html) ---------- */
+.margin-notes { display: none; }
+
+@media (min-width: 1240px) {
+  .project figure.has-margin-notes { position: relative; }
+  .margin-notes {
+    --note-blue: #027cfe;
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .margin-note {
+    position: absolute;
+    left: calc(100% - 104px);
+    width: clamp(352px, calc((100vw - 720px) / 2 + 104px), 448px);
+    color: var(--ink);
+    pointer-events: auto;
+  }
+  .margin-note-title {
+    font-family: var(--font);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.56);
+    margin-bottom: 2px;
+  }
+  .margin-note-math {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .margin-note-math .katex-display {
+    margin: 0.25em 0 0.4em;
+    text-align: left;
+  }
+  .margin-note-math .katex-display > .katex {
+    text-align: left;
+  }
+  .margin-note-eq-link {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1.25px solid rgba(0, 0, 0, 0.35);
+    padding-bottom: 5px;
+    margin: 0.2em 0 0.45em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .margin-note-eq-link .katex-display {
+    margin: 0;
+  }
+  .margin-note-eq-link:hover {
+    color: var(--ink);
+    border-bottom-color: var(--note-blue);
+  }
+  .margin-note-ref {
+    margin: 0 0 0.65em;
+    max-width: 48ch;
+    font-family: var(--font);
+    font-size: 0.65rem;
+    line-height: 1.4;
+    color: rgba(0, 0, 0, 0.58);
+  }
+  .margin-note-ref a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .margin-note-ref a:hover {
+    color: var(--note-blue);
+  }
+  .margin-note-text {
+    margin: 0;
+    max-width: 48ch;
+    font-family: var(--font);
+    font-size: 0.72rem;
+    line-height: 1.54;
+    color: rgba(0, 0, 0, 0.72);
+    text-wrap: pretty;
+  }
+  .margin-note-text .katex {
+    font-size: 1.05em;
+    color: var(--ink);
+  }
+  .project figure .margin-note-hw {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    border: 0;
+    background: none;
+    mix-blend-mode: multiply;
+  }
+  .project figure .margin-note-hw-1 {
+    max-width: 460px;
+  }
+  .project figure .margin-note-hw-2 {
+    max-width: 560px;
+    margin-top: 12px;
+  }
+  .project figure .margin-arrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 120px;
+    max-width: none;
+    height: auto;
+    border: 0;
+    background: none;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* Clean round blue circle matching the hand-drawn arrows (#027CFE) */
+  .math-circle {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.3em;
+    margin: 0 0.06em;
+  }
+  .math-circle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 56%;
+    width: 1.3em;
+    height: 1.3em;
+    transform: translate(-50%, -50%);
+    border: 1.5px solid var(--note-blue);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+}
+@media (min-width: 1400px) {
+  .margin-note {
+    left: calc(100% - 104px);
+    width: clamp(380px, calc((100vw - 720px) / 2 + 104px), 580px);
+  }
+  .margin-note-math { font-size: 0.96rem; }
+  .margin-note-text { font-size: 0.74rem; }
+}
