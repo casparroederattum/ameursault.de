@@ -476,6 +476,9 @@ h2 {
 .project figure { margin: 28px 0; }
 .project figure img, .project figure video { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--ink); }
 .project figure.small { max-width: 400px; }
+.project .media-pair { display: grid; grid-template-columns: 1.778fr 1.418fr; gap: 12px; align-items: start; }
+.project .media-pair > * { min-width: 0; }
+@media (max-width: 599px) { .project .media-pair { grid-template-columns: 1fr; } }
 .project figcaption { margin-top: 10px; font-size: 0.84rem; line-height: 1.45; }
 .project figcaption p { margin: 0 0 0.7em; font-size: inherit; }
 .project figcaption p:first-child { font-weight: 600; }

@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=7" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=7">
-  <link rel="stylesheet" href="css/style.css?v=73">
+  <link rel="stylesheet" href="css/style.css?v=74">
   <link rel="stylesheet" href="vendor/katex/katex.min.css" media="(min-width: 1240px)">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/auto-render.min.js"></script>
@@ -157,6 +157,18 @@
         <img class="margin-note-hw margin-note-hw-2" src="img/note2-handwriting.png?v=6" width="2515" height="708" alt="I recorded 50 demos, the ACT Loss equation teaches the robot to accurately copy recorded human actions while kind of compressing individual human variations into a structured latent style (this is represented by the variable z) so the robot executes smooth movements when he is doing the movement by itself">
       </div>
     </aside>
+  </figure>
+  <figure>
+    <div class="media-pair">
+      <video controls playsinline preload="metadata" width="1920" height="1080" poster="img/so101-day14.webp" src="img/so101-day14.mp4"></video>
+      <img src="img/so101-day14-chart.webp" width="1191" height="840" loading="lazy" alt="Stacked bar chart, How the runs ended (%) for the ACT policy with the parallel gripper across 32 valid runs. 10 demos (n = 10): 4 lifted early, 2 missed, 4 success. 25 demos (n = 12): 5 lifted early, 4 missed, 1 other failure, 2 success. 50 demos (n = 10): 7 lifted early, 3 success.">
+    </div>
+    <figcaption>
+      <p>Day 14-15/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2134662021442359384" target="_blank" rel="noopener">On&nbsp;X&nbsp;↗</a></p>
+      <p>A couple of days ago, I changed the gripper from the standard SO-101 arm gripper to a parallel gripper, so it can grip blocks that are perpendicular to it. Now, after I recorded many demos, the results for a successful block placement were still not good at all. As always with hardware, there can be many reasons why that is, but after I checked every other possible factor (e.g., lighting, loose screws, wrong camera settings...), I think I now know why the demos are so bad:</p>
+      <p>The arm starts lifting before the gripper has actually closed. Normally, this wouldn't be a problem with the standard SO-101 arm gripper, but the parallel gripper I'm using takes circa 3x longer to close.</p>
+      <p>The final question, though, is: If I can pick up the block cleanly and quickly during the teleop demos with the exact same gripper, why does the trained ACT policy fail to pick it up during the runs later? ---&gt; The main reason is that I can react full time, while the ACT only plays the predicted movement of the arm circa every 3.3 sec. So once a chunk starts, during the chunk it is blind and cannot check whether it got the block or not. - The solution is that I'll record the demos again, this time with a brief pause after closing the gripper. That gives the parallel gripper enough time to fully clamp the block before the arm starts lifting. I will also test shorter ACT replanning chunks (-;</p>
+    </figcaption>
   </figure>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
