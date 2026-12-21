@@ -120,5 +120,7 @@
 
   show(fromHash() || sections[sections.length - 1]);
   window.addEventListener("popstate", () => show(fromHash() || sections[sections.length - 1]));
+  // once the page is there, fetch the pictures of the other days, so a click shows them at once
+  window.addEventListener("load", () => document.querySelectorAll(".day img").forEach((i) => { i.loading = "eager"; }));
   if (fromHash()) window.addEventListener("load", () => nav.scrollIntoView({ block: "start" }));
 })();

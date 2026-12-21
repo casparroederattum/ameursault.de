@@ -475,6 +475,7 @@ h2 {
 .project .lead { font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
 .project figure { margin: 28px 0; }
 .project figure img, .project figure video { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--ink); }
+.project figure img { background: var(--card); border-color: var(--ink); } /* light, not black, while it loads */
 .project figure.small { max-width: 400px; }
 .project .media-pair { display: grid; grid-template-columns: 1.778fr 1.418fr; gap: 12px; align-items: start; }
 .project .media-pair > * { min-width: 0; }
