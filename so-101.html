@@ -170,6 +170,15 @@
       <p>The final question, though, is: If I can pick up the block cleanly and quickly during the teleop demos with the exact same gripper, why does the trained ACT policy fail to pick it up during the runs later? ---&gt; The main reason is that I can react full time, while the ACT only plays the predicted movement of the arm circa every 3.3 sec. So once a chunk starts, during the chunk it is blind and cannot check whether it got the block or not. - The solution is that I'll record the demos again, this time with a brief pause after closing the gripper. That gives the parallel gripper enough time to fully clamp the block before the arm starts lifting. I will also test shorter ACT replanning chunks (-;</p>
     </figcaption>
   </figure>
+  <figure>
+    <img src="img/so101-day16.webp" width="1800" height="1300" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper and the new v3 demos with a grip hold (10 runs per policy), with 95% Wilson intervals as error bars: 100% with 10 demos (95% CI 72 to 100, highlighted in blue), 90% with 25 demos (95% CI 60 to 98), 80% with 50 demos (95% CI 49 to 94).">
+    <figcaption>
+      <p>Day 16/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2134844992816386206" target="_blank" rel="noopener">On&nbsp;X&nbsp;↗</a></p>
+      <p>These are the current success rates for the SO-101 arm picking up a Jenga block at one fixed position.</p>
+      <p>Since yesterday I fixed the success rates - the reason why the success rate for the policies with more demos is lower is that I trained each policy with 20000 steps. I.e. each frame was seen 32x for the 10 demo policy, 13x for the 25 demo policy and 6x for the 50 demo policy (more data, same training budget means less learning per demo).</p>
+      <p>Everything looks solid and tomorrow I'm going to go mayhem on this challenge, because I'm going home for Christmas in 2 days and I still want to get a lot done before that, and then have time over the Christmas days to read through more theory on how to get the best results.</p>
+    </figcaption>
+  </figure>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
   <figure class="small">
