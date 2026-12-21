@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=7" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=7">
-  <link rel="stylesheet" href="css/style.css?v=74">
+  <link rel="stylesheet" href="css/style.css?v=78">
   <link rel="stylesheet" href="vendor/katex/katex.min.css" media="(min-width: 1240px)">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/auto-render.min.js"></script>
@@ -21,6 +21,8 @@
   <h1 class="dots dots-so101">SO-101 robot arm</h1>
   <p class="lead">Teaching a small open-source robot arm to move through imitation learning.</p>
   <p>I thought about what project I should do for my SO-101 arm project. Chess would be fun, of course, but this has been done multiple times already. To my knowledge, Jenga is not so common, though, and also a little bit harder, because when playing Jenga or building a Jenga tower, the inaccuracies of the previous actions add up (e.g. building the tower with the first layer being 1 mm inaccurate leads to greater inaccuracies in the top layers).</p>
+  <nav class="days" aria-label="Days of the challenge" hidden></nav>
+  <section class="day" id="day-1" data-days="1" data-title="The start">
   <figure>
     <img src="img/so101-desk.webp" width="1356" height="1076" alt="My desk with all the parts, labelled by hand: the black 3D-printed leader arm on the left, a box with the motors and cameras in the middle, and the white follower arm on the right.">
     <figcaption>All the 3D-printed parts and electronics for my SO-101 arm, laid out on my desk.</figcaption>
@@ -29,10 +31,14 @@
     <video controls playsinline preload="metadata" width="1280" height="720" poster="img/so101-day1.webp" src="img/so101-day1.mp4?v=3"></video>
     <figcaption>Day 1/28: Teaching a 300$ robot arm to play Jenga (SO-101 arm). <a href="https://x.com/ameursault007/status/2128949959324254621" target="_blank" rel="noopener">On X ↗</a></figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-2" data-days="2" data-title="First teleop demos">
   <figure>
     <video controls playsinline preload="metadata" width="1558" height="720" poster="img/so101-day2.webp" src="img/so101-day2.mp4?v=3"></video>
     <figcaption>Day 2/28: Built the follower arm and recorded my first teleop demos with the SO-101: 2 cameras, a black leader arm and a white follower arm. <a href="https://x.com/ameursault007/status/2129331139185688602" target="_blank" rel="noopener">On X ↗</a></figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-3" data-days="3" data-title="Need more light!">
   <figure>
     <img src="img/so101-day3.webp" width="1600" height="1200" loading="lazy" alt="My desk from above: the white follower arm and the black leader arm on a world-map desk mat, a small reading lamp behind them, a laptop showing both camera views, and a printed paper about lighting. Handwritten on the photo: &quot;Need more light!&quot;, pointing at the lamp.">
     <figcaption>
@@ -44,6 +50,8 @@
       <p>That's the task for tomorrow: compare my current light with a brighter, more diffused one. I'll record 30 episodes with each and compare the success rates and will see if I should keep the new light or stick to my reading lamp.</p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-4" data-days="4" data-title="Old lamp vs. new lamp">
   <figure>
     <video controls playsinline preload="metadata" width="1280" height="720" poster="img/so101-day4.webp" src="img/so101-day4.mp4"></video>
     <figcaption>
@@ -104,6 +112,8 @@
     </div>
     <figcaption>Measured in the recorded demos, 30 demos per lamp, locked camera settings.</figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-5" data-days="5" data-title="Two new grippers">
   <figure>
     <video controls playsinline preload="metadata" width="1920" height="1080" poster="img/so101-day5.webp" src="img/so101-day5.mp4"></video>
     <figcaption>
@@ -111,6 +121,8 @@
       <p>I did a lot of demos yesterday and realized that my SO-101 arm can't pick up Jenga blocks that are perpendicular to it, because its degrees of freedom don't allow it to. So I designed two different new grippers… I'm going to the printing lab today to print both new versions, and tomorrow I'll decide which one fits better.</p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-6" data-days="6-7" data-title="A visit from the maintenance man">
   <figure>
     <video controls playsinline preload="metadata" width="1280" height="720" poster="img/so101-day6.webp" src="img/so101-day6.mp4"></video>
     <figcaption>
@@ -119,12 +131,16 @@
       <p>It was really cool to show him this, because for the last two days I couldn't get it to work, to the point where I thought I had to buy a new laptop. After 4-6 hours of fixing, I got it working again this morning and will continue this evening after uni.</p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-8" data-days="8" data-title="Video update">
   <figure>
     <video controls playsinline preload="metadata" width="1280" height="720" poster="img/so101-day8.webp" src="img/so101-day8.mp4"></video>
     <figcaption>
       <p>Day 8/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2131868391417721210" target="_blank" rel="noopener">On X ↗</a></p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-9" data-days="9-12" data-title="We are so back">
   <figure>
     <video controls playsinline preload="metadata" width="1558" height="720" poster="img/so101-day9.webp" src="img/so101-day9.mp4"></video>
     <figcaption>
@@ -133,6 +149,8 @@
       <p>I recorded 50 episodes in total and trained the SO-101 arm with the new gripper on 25, 35 and 50 episodes to see the difference and get a cool result on this. Tomorrow I'm going to check the results of the episodes I recorded.</p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-13" data-days="13" data-title="50 demos did worse than 25">
   <figure class="has-margin-notes">
     <img src="img/so101-day13.webp?v=2" width="1800" height="1296" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper (preliminary, 20 runs per policy), with 95% Wilson intervals as error bars: 43% with 10 demos (95% CI 24 to 64), 57% with 25 demos (95% CI 36 to 76, highlighted in blue), 25% with 50 demos (95% CI 11 to 47).">
     <figcaption>
@@ -158,6 +176,8 @@
       </div>
     </aside>
   </figure>
+  </section>
+  <section class="day" id="day-14" data-days="14-15" data-title="It lifts before it grips">
   <figure>
     <div class="media-pair">
       <video controls playsinline preload="metadata" width="1920" height="1080" poster="img/so101-day14.webp" src="img/so101-day14.mp4"></video>
@@ -170,6 +190,8 @@
       <p>The final question, though, is: If I can pick up the block cleanly and quickly during the teleop demos with the exact same gripper, why does the trained ACT policy fail to pick it up during the runs later? ---&gt; The main reason is that I can react full time, while the ACT only plays the predicted movement of the arm circa every 3.3 sec. So once a chunk starts, during the chunk it is blind and cannot check whether it got the block or not. - The solution is that I'll record the demos again, this time with a brief pause after closing the gripper. That gives the parallel gripper enough time to fully clamp the block before the arm starts lifting. I will also test shorter ACT replanning chunks (-;</p>
     </figcaption>
   </figure>
+  </section>
+  <section class="day" id="day-16" data-days="16" data-title="100% with 10 demos">
   <figure>
     <img src="img/so101-day16.webp" width="1800" height="1300" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper and the new v3 demos with a grip hold (10 runs per policy), with 95% Wilson intervals as error bars: 100% with 10 demos (95% CI 72 to 100, highlighted in blue), 90% with 25 demos (95% CI 60 to 98), 80% with 50 demos (95% CI 49 to 94).">
     <figcaption>
@@ -179,6 +201,8 @@
       <p>Everything looks solid and tomorrow I'm going to go mayhem on this challenge, because I'm going home for Christmas in 2 days and I still want to get a lot done before that, and then have time over the Christmas days to read through more theory on how to get the best results.</p>
     </figcaption>
   </figure>
+  </section>
+  <script src="js/days.js?v=3"></script>
   <h2 class="appendix">Appendix</h2>
   <p>To prepare for this, I read this <a href="https://doi.org/10.1126/scirobotics.aav3123" target="_blank" rel="noopener">MIT paper</a> on a robot playing Jenga. The restriction of the SO-101 arm is that it doesn't have a sense of feel for how easily a piece moves. I will try to replicate this sense of feel by using the motors' force output.</p>
   <figure class="small">

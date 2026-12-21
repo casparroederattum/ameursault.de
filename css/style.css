@@ -479,6 +479,30 @@ h2 {
 .project .media-pair { display: grid; grid-template-columns: 1.778fr 1.418fr; gap: 12px; align-items: start; }
 .project .media-pair > * { min-width: 0; }
 @media (max-width: 599px) { .project .media-pair { grid-template-columns: 1fr; } }
+/* The days as a matrix of buttons, a week per row (js/days.js). Outlined: written, black: open, grey: still to come. */
+.days { margin: 32px 0 0; scroll-margin-top: 20px; }
+.days ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 448px; margin: 0; padding: 0; list-style: none; }
+.days li { grid-column: span var(--n, 1); }
+.days li > * {
+  display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 6px; place-items: center; height: 44px;
+  font-size: 0.84rem; line-height: 1; text-decoration: none;
+  border: 1px solid var(--ink); color: var(--ink); background: var(--paper);
+  transition: background 0.15s, color 0.15s;
+}
+.days b { font-weight: 600; }
+.days li > span { border-color: rgba(0, 0, 0, 0.12); color: rgba(0, 0, 0, 0.3); background: none; }
+.days li > span b { font-weight: 400; }
+.days .goes-on { border-right: 0; }    /* open side: the block goes on in the next row */
+.days .from-before { border-left: 0; }
+.days li > a:hover, .days li > a.hover { background: var(--mist); }
+.days a[aria-current] { background: var(--ink); color: var(--paper); }
+.days-title { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; max-width: 448px; margin: 12px 0 0; }
+.legal .days-title { font-size: 0.84rem; }
+.days-title a { flex: none; font-size: 0.75rem; }
+.days-title a[hidden] { display: inline; visibility: hidden; } /* keeps its place, so nothing moves */
+@media (max-width: 479px) { .days-title { flex-direction: column; gap: 4px; } } /* phones: every title fits on one line */
+.day > figure:first-child { margin-top: 24px; }
+.day-steps { display: flex; justify-content: space-between; gap: 16px; max-width: none; margin: 32px 0 0; }
 .project figcaption { margin-top: 10px; font-size: 0.84rem; line-height: 1.45; }
 .project figcaption p { margin: 0 0 0.7em; font-size: inherit; }
 .project figcaption p:first-child { font-weight: 600; }
