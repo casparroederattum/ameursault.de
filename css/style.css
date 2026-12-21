@@ -722,15 +722,15 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
 /* SO-101 page, desktop only: the white follower arm with the parallel gripper, from the left edge to the right.
    Solid beside the text column, a pencil drawing behind it. Both pictures line up exactly. */
 @media screen and (min-width: 1240px) {
-  .arm { position: absolute; z-index: -1; top: 56px; left: 0; right: 0; aspect-ratio: 2880 / 1367; pointer-events: none; }
+  .arm { position: absolute; z-index: -1; top: 56px; left: 0; right: 0; aspect-ratio: 2880 / 1313; pointer-events: none; }
   .arm::before, .arm::after { content: ""; position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
   .arm::before {
-    background-image: url("../img/so101-arm.webp");
+    background-image: url("../img/so101-arm.webp?v=2");
     --fade: #000 calc(50% - 460px), transparent calc(50% - 310px), transparent calc(50% + 250px), #000 calc(50% + 420px);
     -webkit-mask-image: linear-gradient(90deg, var(--fade)); mask-image: linear-gradient(90deg, var(--fade));
   }
   .arm::after {
-    background-image: url("../img/so101-arm-pencil.webp");
+    background-image: url("../img/so101-arm-pencil.webp?v=2");
     --fade: rgba(0,0,0,.55) calc(50% - 460px), rgba(0,0,0,.8) calc(50% - 360px), rgba(0,0,0,.3) calc(50% - 280px), rgba(0,0,0,.3) calc(50% + 180px), rgba(0,0,0,.8) calc(50% + 280px), rgba(0,0,0,.55) calc(50% + 420px);
     -webkit-mask-image: linear-gradient(90deg, var(--fade)); mask-image: linear-gradient(90deg, var(--fade));
   }
