@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=7" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=7">
-  <link rel="stylesheet" href="css/style.css?v=83">
+  <link rel="stylesheet" href="css/style.css?v=85">
   <link rel="stylesheet" href="vendor/katex/katex.min.css" media="(min-width: 1240px)">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/auto-render.min.js"></script>
@@ -153,7 +153,35 @@
   </section>
   <section class="day" id="day-13" data-days="13" data-title="50 demos did worse than 25">
   <figure class="has-margin-notes">
-    <img src="img/so101-day13.webp?v=2" width="1800" height="1296" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper (preliminary, 20 runs per policy), with 95% Wilson intervals as error bars: 43% with 10 demos (95% CI 24 to 64), 57% with 25 demos (95% CI 36 to 76, highlighted in blue), 25% with 50 demos (95% CI 11 to 47).">
+    <div class="run-chart">
+      <p class="r-title">Success rate (%)</p>
+      <p class="r-sub">ACT policy, parallel gripper, preliminary, n = 20 runs per policy</p>
+      <svg class="chart" viewBox="0 0 560 362" role="img" aria-label="Bar chart, success rate of the ACT policy with the parallel gripper (preliminary, 20 runs per policy), with 95% Wilson intervals as error bars: 43% with 10 demos (95% CI 24 to 64), 57% with 25 demos (95% CI 36 to 76, highlighted in blue), 25% with 50 demos (95% CI 11 to 47).">
+      <line class="c-grid" x1="56" x2="556" y1="300.0" y2="300.0"/>
+      <text class="c-tick" x="48" y="300.0" dy="0.35em" text-anchor="end">0</text>
+      <line class="c-grid" x1="56" x2="556" y1="233.5" y2="233.5"/>
+      <text class="c-tick" x="48" y="233.5" dy="0.35em" text-anchor="end">25</text>
+      <line class="c-grid" x1="56" x2="556" y1="167.0" y2="167.0"/>
+      <text class="c-tick" x="48" y="167.0" dy="0.35em" text-anchor="end">50</text>
+      <line class="c-grid" x1="56" x2="556" y1="100.5" y2="100.5"/>
+      <text class="c-tick" x="48" y="100.5" dy="0.35em" text-anchor="end">75</text>
+      <line class="c-grid" x1="56" x2="556" y1="34.0" y2="34.0"/>
+      <text class="c-tick" x="48" y="34.0" dy="0.35em" text-anchor="end">100</text>
+      <rect class="c-old" x="105.3" y="185.6" width="68" height="114.4"/>
+      <path class="r-err-back" d="M139.3 236.2V129.8M130.3 236.2h18M130.3 129.8h18"/><path class="r-err" d="M139.3 236.2V129.8M130.3 236.2h18M130.3 129.8h18"/>
+      <text class="c-val c-val-old" x="153.3" y="177.6">43%</text>
+      <text class="c-cat" x="139.3" y="326" text-anchor="middle">10 demos</text><text class="c-tick" x="139.3" y="352" text-anchor="middle">CI 24 to 64</text>
+      <rect class="c-new" x="272.0" y="148.4" width="68" height="151.6"/>
+      <path class="r-err-back" d="M306.0 204.2V97.8M297.0 204.2h18M297.0 97.8h18"/><path class="r-err" d="M306.0 204.2V97.8M297.0 204.2h18M297.0 97.8h18"/>
+      <text class="c-val c-val-new" x="320.0" y="140.4">57%</text>
+      <text class="c-cat" x="306.0" y="326" text-anchor="middle">25 demos</text><text class="c-tick" x="306.0" y="352" text-anchor="middle">CI 36 to 76</text>
+      <rect class="c-old" x="438.7" y="233.5" width="68" height="66.5"/>
+      <path class="r-err-back" d="M472.7 270.7V175.0M463.7 270.7h18M463.7 175.0h18"/><path class="r-err" d="M472.7 270.7V175.0M463.7 270.7h18M463.7 175.0h18"/>
+      <text class="c-val c-val-old" x="486.7" y="225.5">25%</text>
+      <text class="c-cat" x="472.7" y="326" text-anchor="middle">50 demos</text><text class="c-tick" x="472.7" y="352" text-anchor="middle">CI 11 to 47</text>
+      <line class="c-axis" x1="56" x2="556" y1="300" y2="300"/></svg>
+      <p class="r-fig">Fig. 4: Success rate by number of training demos. Error bars and CI: 95% Wilson intervals.</p>
+    </div>
     <figcaption>
       <p>Day 13/28: Teaching a 300$ robot arm to play Jenga. <a href="https://x.com/ameursault007/status/2133928590831935816" target="_blank" rel="noopener">On X ↗</a></p>
       <p>On my SO-101 robot arm, the policy trained on 50 demos actually did worse than the one trained on 25 demos (dropping from 57% to 25%, based on 60 runs and 20 per policy). I know that <span class="note-anchor" data-note="day13-1">20 runs per policy could also just be not enough data</span>, but I probably have to record cleaner demos, because <span class="note-anchor" data-note="day13-2">small mistakes in the demos multiply with a larger demo set and confuse the robot</span> instead of helping it&nbsp;)-: If you guys have advice, pls tell me.</p>
@@ -182,7 +210,36 @@
   <figure>
     <div class="media-pair">
       <video controls playsinline preload="metadata" width="1920" height="1080" poster="img/so101-day14.webp" src="img/so101-day14.mp4"></video>
-      <img src="img/so101-day14-chart.webp" width="1191" height="840" loading="lazy" alt="Stacked bar chart, How the runs ended (%) for the ACT policy with the parallel gripper across 32 valid runs. 10 demos (n = 10): 4 lifted early, 2 missed, 4 success. 25 demos (n = 12): 5 lifted early, 4 missed, 1 other failure, 2 success. 50 demos (n = 10): 7 lifted early, 3 success.">
+      <div class="run-chart">
+      <p class="r-title">How the runs ended (%)</p>
+      <p class="r-sub">ACT policy, parallel gripper, 32 valid runs</p>
+      <p class="r-legend"><span><i class="r-lift"></i>Lifted early</span> <span><i class="r-miss"></i>Missed</span> <span><i class="r-other"></i>Other failure</span> <span><i class="r-ok"></i>Success</span></p>
+      <svg class="chart" viewBox="0 0 560 362" role="img" aria-label="Stacked bar chart, How the runs ended (%) for the ACT policy with the parallel gripper across 32 valid runs. 10 demos (n = 10): 4 lifted early, 2 missed, 4 success. 25 demos (n = 12): 5 lifted early, 4 missed, 1 other failure, 2 success. 50 demos (n = 10): 7 lifted early, 3 success.">
+      <line class="c-grid" x1="56" x2="556" y1="300.0" y2="300.0"/>
+      <text class="c-tick" x="48" y="300.0" dy="0.35em" text-anchor="end">0</text>
+      <line class="c-grid" x1="56" x2="556" y1="233.5" y2="233.5"/>
+      <text class="c-tick" x="48" y="233.5" dy="0.35em" text-anchor="end">25</text>
+      <line class="c-grid" x1="56" x2="556" y1="167.0" y2="167.0"/>
+      <text class="c-tick" x="48" y="167.0" dy="0.35em" text-anchor="end">50</text>
+      <line class="c-grid" x1="56" x2="556" y1="100.5" y2="100.5"/>
+      <text class="c-tick" x="48" y="100.5" dy="0.35em" text-anchor="end">75</text>
+      <line class="c-grid" x1="56" x2="556" y1="34.0" y2="34.0"/>
+      <text class="c-tick" x="48" y="34.0" dy="0.35em" text-anchor="end">100</text>
+      <rect class="r-lift" x="97.3" y="194.6" width="84" height="104.4"/><text class="r-num r-lift-num" x="139.3" y="246.8" dy="0.35em" text-anchor="middle">4</text>
+      <rect class="r-miss" x="97.3" y="141.4" width="84" height="51.2"/><text class="r-num r-miss-num" x="139.3" y="167.0" dy="0.35em" text-anchor="middle">2</text>
+      <rect class="r-ok" x="97.3" y="35.0" width="84" height="104.4"/><text class="r-num r-ok-num" x="139.3" y="87.2" dy="0.35em" text-anchor="middle">4</text>
+      <text class="c-cat" x="139.3" y="326" text-anchor="middle">10 demos</text><text class="c-tick" x="139.3" y="352" text-anchor="middle">n = 10</text>
+      <rect class="r-lift" x="264.0" y="190.2" width="84" height="108.8"/><text class="r-num r-lift-num" x="306.0" y="244.6" dy="0.35em" text-anchor="middle">5</text>
+      <rect class="r-miss" x="264.0" y="101.5" width="84" height="86.7"/><text class="r-num r-miss-num" x="306.0" y="144.8" dy="0.35em" text-anchor="middle">4</text>
+      <rect class="r-other" x="264.0" y="79.3" width="84" height="20.2"/><text class="r-num r-other-num" x="306.0" y="89.4" dy="0.35em" text-anchor="middle">1</text>
+      <rect class="r-ok" x="264.0" y="35.0" width="84" height="42.3"/><text class="r-num r-ok-num" x="306.0" y="56.1" dy="0.35em" text-anchor="middle">2</text>
+      <text class="c-cat" x="306.0" y="326" text-anchor="middle">25 demos</text><text class="c-tick" x="306.0" y="352" text-anchor="middle">n = 12</text>
+      <rect class="r-lift" x="430.7" y="114.8" width="84" height="184.2"/><text class="r-num r-lift-num" x="472.7" y="206.9" dy="0.35em" text-anchor="middle">7</text>
+      <rect class="r-ok" x="430.7" y="35.0" width="84" height="77.8"/><text class="r-num r-ok-num" x="472.7" y="73.9" dy="0.35em" text-anchor="middle">3</text>
+      <text class="c-cat" x="472.7" y="326" text-anchor="middle">50 demos</text><text class="c-tick" x="472.7" y="352" text-anchor="middle">n = 10</text>
+      <line class="c-axis" x1="56" x2="556" y1="300" y2="300"/></svg>
+      <p class="r-fig">Fig. 5: Outcome by number of training demos. Numbers in the bars are runs.</p>
+    </div>
     </div>
     <figcaption>
       <p>Day 14-15/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2134662021442359384" target="_blank" rel="noopener">On&nbsp;X&nbsp;↗</a></p>
@@ -194,7 +251,35 @@
   </section>
   <section class="day" id="day-16" data-days="16" data-title="100% with 10 demos">
   <figure>
-    <img src="img/so101-day16.webp" width="1800" height="1300" loading="lazy" alt="Bar chart, success rate of the ACT policy with the parallel gripper and the new v3 demos with a grip hold (10 runs per policy), with 95% Wilson intervals as error bars: 100% with 10 demos (95% CI 72 to 100, highlighted in blue), 90% with 25 demos (95% CI 60 to 98), 80% with 50 demos (95% CI 49 to 94).">
+    <div class="run-chart">
+      <p class="r-title">Success rate (%)</p>
+      <p class="r-sub">ACT policy, parallel gripper, v3 demos (grip hold), n = 10 runs per policy</p>
+      <svg class="chart" viewBox="0 0 560 362" role="img" aria-label="Bar chart, success rate of the ACT policy with the parallel gripper and the new v3 demos with a grip hold (10 runs per policy), with 95% Wilson intervals as error bars: 100% with 10 demos (95% CI 72 to 100, highlighted in blue), 90% with 25 demos (95% CI 60 to 98), 80% with 50 demos (95% CI 49 to 94).">
+      <line class="c-grid" x1="56" x2="556" y1="300.0" y2="300.0"/>
+      <text class="c-tick" x="48" y="300.0" dy="0.35em" text-anchor="end">0</text>
+      <line class="c-grid" x1="56" x2="556" y1="233.5" y2="233.5"/>
+      <text class="c-tick" x="48" y="233.5" dy="0.35em" text-anchor="end">25</text>
+      <line class="c-grid" x1="56" x2="556" y1="167.0" y2="167.0"/>
+      <text class="c-tick" x="48" y="167.0" dy="0.35em" text-anchor="end">50</text>
+      <line class="c-grid" x1="56" x2="556" y1="100.5" y2="100.5"/>
+      <text class="c-tick" x="48" y="100.5" dy="0.35em" text-anchor="end">75</text>
+      <line class="c-grid" x1="56" x2="556" y1="34.0" y2="34.0"/>
+      <text class="c-tick" x="48" y="34.0" dy="0.35em" text-anchor="end">100</text>
+      <rect class="c-new" x="105.3" y="34.0" width="68" height="266.0"/>
+      <path class="r-err-back" d="M139.3 108.5V34.0M130.3 108.5h18M130.3 34.0h18"/><path class="r-err" d="M139.3 108.5V34.0M130.3 108.5h18M130.3 34.0h18"/>
+      <text class="c-val c-val-new" x="153.3" y="26.0">100%</text>
+      <text class="c-cat" x="139.3" y="326" text-anchor="middle">10 demos</text><text class="c-tick" x="139.3" y="352" text-anchor="middle">CI 72 to 100</text>
+      <rect class="c-old" x="272.0" y="60.6" width="68" height="239.4"/>
+      <path class="r-err-back" d="M306.0 140.4V39.3M297.0 140.4h18M297.0 39.3h18"/><path class="r-err" d="M306.0 140.4V39.3M297.0 140.4h18M297.0 39.3h18"/>
+      <text class="c-val c-val-old" x="320.0" y="52.6">90%</text>
+      <text class="c-cat" x="306.0" y="326" text-anchor="middle">25 demos</text><text class="c-tick" x="306.0" y="352" text-anchor="middle">CI 60 to 98</text>
+      <rect class="c-old" x="438.7" y="87.2" width="68" height="212.8"/>
+      <path class="r-err-back" d="M472.7 169.7V50.0M463.7 169.7h18M463.7 50.0h18"/><path class="r-err" d="M472.7 169.7V50.0M463.7 169.7h18M463.7 50.0h18"/>
+      <text class="c-val c-val-old" x="486.7" y="79.2">80%</text>
+      <text class="c-cat" x="472.7" y="326" text-anchor="middle">50 demos</text><text class="c-tick" x="472.7" y="352" text-anchor="middle">CI 49 to 94</text>
+      <line class="c-axis" x1="56" x2="556" y1="300" y2="300"/></svg>
+      <p class="r-fig">Fig. 6: Success rate by number of training demos (v3). Error bars and CI: 95% Wilson intervals.</p>
+    </div>
     <figcaption>
       <p>Day 16/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2134844992816386206" target="_blank" rel="noopener">On&nbsp;X&nbsp;↗</a></p>
       <p>These are the current success rates for the SO-101 arm picking up a Jenga block at one fixed position.</p>

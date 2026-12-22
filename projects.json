@@ -4,10 +4,10 @@
     "group": "Computer Vision",
     "line": "Teaching a small open-source robot arm to move through imitation learning. I'm documenting the learning.",
     "image": {
-      "src": "img/so101-current.webp",
+      "src": "img/so101-current.webp?v=2",
       "width": 1200,
       "height": 675,
-      "alt": "The SO-101 robot arm in my MuJoCo simulation, with my handwritten note \"Current Project!\" and an arrow pointing at it."
+      "alt": "My white SO-101 robot arm with its parallel gripper, drawn from the 3D model, with my handwritten note \"Current Project!\" and an arrow pointing at it."
     },
     "page": "so-101.html"
   },

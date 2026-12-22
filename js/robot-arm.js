@@ -60,14 +60,15 @@
   }
 
   // --- the arm, part by part ---
+  var SERVO = 0.01, WHITE = 1.3;  // the servos are black, the printed parts white
   var LOOP = 5.25;                // everything repeats after this time, so it rests where it began
   var BASE = -1.42, UPPER = 1.3, FORE = 1.1;
   function build(t, spin) {
     var parts = [];
-    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone, block: !!tone }); }
-    function cyl(f, x, y, z, radius, half, lying) {
+    function box(f, x, y, z, hx, hy, hz, tone) { parts.push({ f: move(f, x, y, z), h: [hx, hy, hz], tone: tone || WHITE, block: f === scene }); }
+    function cyl(f, x, y, z, radius, half, lying, tone) {
       var g = move(f, x, y, z);
-      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half });
+      parts.push({ f: lying ? turn(g, LYING) : g, radius: radius, half: half, tone: tone || WHITE });
     }
     var phase = (t % LOOP) / LOOP;
     var near = soft(phase / 0.2) - soft((phase - 0.8) / 0.2);            // hand at the block
@@ -86,24 +87,33 @@
     var scene = turn(frame([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), rotY(spin));
     tower(box, scene, pull);
 
+    // My SO-101: white printed parts, black servos in the joints.
     var base = move(scene, BASE, 0, 0);
-    box(base, 0, 0.1, 0, 0.5, 0.1, 0.44);
-    cyl(base, 0, 0.36, 0, 0.34, 0.17, false);
-    box(base, 0, 0.67, 0, 0.24, 0.2, 0.28);
-    cyl(base, 0, 0.87, 0, 0.24, 0.36, true);
+    box(base, -0.06, 0.07, 0, 0.44, 0.07, 0.36);                // foot
+    box(base, -0.29, 0.36, 0, 0.17, 0.22, 0.24);                // housing at the back
+    box(base, 0, 0.36, 0, 0.13, 0.15, 0.26, SERVO);
+    box(base, 0.2, 0.42, 0, 0.07, 0.28, 0.22);                  // the column that turns
+    box(base, 0.05, 0.66, 0, 0.21, 0.08, 0.25);
+    cyl(base, 0, 0.87, 0, 0.19, 0.32, true, SERVO);
 
     var upper = turn(move(base, 0, 0.87, 0), rotZ(shoulder));
-    box(upper, 0, 0.65, 0, 0.13, 0.5, 0.16);
-    cyl(upper, 0, UPPER, 0, 0.21, 0.32, true);
+    box(upper, 0, 0.64, 0, 0.115, 0.48, 0.24);
+    cyl(upper, 0, UPPER, 0, 0.18, 0.32, true, SERVO);
 
     var fore = turn(move(upper, 0, UPPER, 0), rotZ(elbow));
-    box(fore, 0, 0.58, 0, 0.11, 0.45, 0.14);
-    cyl(fore, 0, FORE, 0, 0.17, 0.25, true);
+    box(fore, 0, 0.55, 0, 0.1, 0.39, 0.22);
+    cyl(fore, 0, FORE, 0, 0.155, 0.3, true, SERVO);
 
-    var hand = turn(move(fore, 0, FORE, 0), rotZ(wrist));
-    box(hand, 0, 0.24, 0, 0.26, 0.1, 0.17);
-    box(hand, -0.21, 0.6, 0, 0.065, 0.3, 0.12);                                 // fixed finger
-    box(turn(move(hand, 0.21, 0.32, 0), rotZ(-0.3 * (1 - shut))), 0, 0.28, 0, 0.065, 0.3, 0.12); // moving finger
+    // The hand ends in a parallel gripper: a rail across, and two fingers that slide on it.
+    var hand = turn(move(fore, 0, FORE, 0), rotZ(wrist)), slide = TALL + 0.01 + 0.14 * (1 - shut);
+    box(hand, 0, 0.17, 0, 0.09, 0.08, 0.15);
+    box(hand, 0, 0.33, 0, 0.17, 0.09, 0.18, SERVO);
+    box(hand, 0, 0.47, 0, 0.52, 0.045, 0.18);                    // rail
+    [-1, 1].forEach(function (s) {
+      box(hand, s * 0.48, 0.56, 0, 0.04, 0.09, 0.18);          // its end plates
+      box(hand, s * (slide + 0.07), 0.6, 0, 0.07, 0.09, 0.14);
+      box(hand, s * (slide + 0.04), 0.79, 0, 0.04, 0.12, 0.08); // finger, thinner towards the tip
+    });
     return parts;
   }
 
@@ -223,6 +233,7 @@
           if (other && !other.block !== !me.block && depth[j] < depth[i] - 0.12) gap = true;
         });
         if (gap) continue;
+        if (me.tone === SERVO) rim = true;  // black all over
         var one = !rim && light[i] * 16 > BAYER[(row % 4) * 4 + col % 4] + 0.5 ? 1 : 0;
         var shade = rim ? 0 : 1 + Math.min(SHADES.length - 2, Math.floor(light[i] * (SHADES.length - 1)));
         ctx.drawImage(atlas, one * cw, shade * ch, cw, ch, col * cw, row * ch, cw, ch);

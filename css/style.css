@@ -735,3 +735,28 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
     -webkit-mask-image: linear-gradient(90deg, var(--fade)); mask-image: linear-gradient(90deg, var(--fade));
   }
 }
+/* Day 13 to 16: the result charts, drawn in SVG like the lamp charts. Small charts (phones, next to a video) get larger letters. */
+.run-chart { container-type: inline-size; padding: 20px 20px 14px; background: var(--card); border: 1px solid var(--line); }
+.project .run-chart p { max-width: none; margin: 0; }
+.project .run-chart .r-title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.project .run-chart .r-sub, .project .run-chart .r-fig { font-size: 0.74rem; line-height: 1.45; color: rgba(0, 0, 0, 0.6); }
+.project .run-chart .r-fig { margin-top: 8px; font-style: italic; }
+.run-chart .chart { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; font-family: var(--font); }
+.project .run-chart .r-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 10px; font-size: 0.74rem; }
+.run-chart i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.run-chart .c-tick { font-size: 12.5px; fill: rgba(0, 0, 0, 0.6); }
+.run-chart .c-cat, .run-chart .r-num { font-size: 14px; }
+.run-chart .c-val { font-size: 15px; font-weight: 700; }
+.run-chart .r-num { font-weight: 700; fill: #fff; }
+.run-chart .r-ok-num { fill: var(--ink); }
+.r-err-back, .r-err { fill: none; stroke: var(--ink); stroke-width: 5; }
+.r-err { stroke: #fff; stroke-width: 2; }
+.r-lift { fill: #3070B3; background: #3070B3; }
+.r-miss { fill: var(--ink); background: var(--ink); }
+.r-other { fill: #757575; background: #757575; }
+.r-ok { fill: #d2d2ce; background: #d2d2ce; }
+@container (max-width: 420px) {
+  .run-chart .c-tick { font-size: 22px; }
+  .run-chart .c-cat { font-size: 25px; } .run-chart .r-num { font-size: 22px; }
+  .run-chart .c-val { font-size: 26px; }
+}
