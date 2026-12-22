@@ -86,6 +86,10 @@
       row.append(a);
     });
     s.append(row);
+    const h = document.createElement("h2"); // for screen readers
+    h.className = "sr-only";
+    h.textContent = label(s) + ": " + s.dataset.title;
+    s.prepend(h);
   });
 
   function show(section) {
