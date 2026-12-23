@@ -44,12 +44,12 @@
 
   <!-- Preload the fonts, so the big name and the About text do not jump. -->
   <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=86">
+  <link rel="stylesheet" href="css/style.css?v=87">
 
   <!-- Tells the CSS that JS runs, so "fade in on scroll" never hides content for no-JS visitors. -->
   <script>document.documentElement.classList.add("js")</script>
   <script src="js/robot-arm.js?v=24" defer></script>
-  <script src="js/page.js?v=33" defer></script>
+  <script src="js/page.js?v=34" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -116,7 +116,7 @@
     <section class="sec" id="writing" aria-labelledby="writing-h">
       <div class="oar"><span class="label">Notes</span></div>
       <h2 class="dots dots-writing" id="writing-h">Writing and Reading</h2>
-      <!-- Filled from posts.json; this is what shows while there are no posts. -->
+      <!-- My Substack articles come from posts.json (js/page.js fills #posts); without any, the list stays hidden. -->
       <!-- My first piece is a Substack note; the card opens it on Substack. -->
       <a class="article reveal" href="https://substack.com/@casparrder1/note/c-395604427" target="_blank" rel="noopener">
         <img class="article-pic" src="img/writing/epfl.webp" width="1200" height="675" loading="lazy" decoding="async"

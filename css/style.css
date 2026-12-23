@@ -373,6 +373,12 @@ h2 {
 .posts li { border-bottom: 1px solid var(--line); padding: 16px 0; }
 .posts a { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; text-decoration: none; }
 .posts time { font-size: 0.72rem; padding-top: 0.45em; }
+/* Articles from my Substack feed (posts.json): title and subtitle. */
+.post-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.post-title { font-weight: 700; }
+.post-sub { font-size: 0.85rem; line-height: 1.5; }
+@media (hover: hover) { .posts a:hover .post-title { color: var(--accent); } }
+@media (max-width: 520px) { #posts a { grid-template-columns: 1fr; gap: 4px; } }
 /* Papers and videos: a picture on the left, then kind, title, who made it and a short note.
    On phones the picture sits on top. */
 .finds a { display: inline; gap: 0; } /* undo the post-list link grid */

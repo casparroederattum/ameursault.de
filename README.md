@@ -29,9 +29,11 @@ browsers block reading `projects.json` from a `file://` page.)
 
 ## Substack posts
 
-`.github/workflows/substack.yml` runs `scripts/fetch_substack.py` every day and on every push.
-It writes the latest 5 posts to `posts.json` and commits it only if something changed.
-With no feed yet, `posts.json` stays `[]` and the page shows "Learning it right now.".
+`.github/workflows/substack.yml` runs `scripts/fetch_substack.py` every hour, because
+Substack often turns GitHub's servers away. It writes the latest 5 articles (title, subtitle, date,
+link) to `posts.json`, commits only if something changed, and then publishes the site.
+While the feed is empty, `posts.json` stays `[]` and the Writing section looks as it always did.
+If the feed cannot be read, the last list stays.
 
 ## Credits
 

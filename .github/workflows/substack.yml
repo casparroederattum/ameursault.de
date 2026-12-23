@@ -1,28 +1,29 @@
-# Once a day (and on every push), refresh posts.json from Substack.
+# Every hour, refresh posts.json from Substack.
+# Why so often: Substack turns GitHub's servers away most of the time (7 of 40 tries worked in
+# December 2026), so one try a day could miss a new article for days.
 # Commits only when the list actually changed, so the history stays quiet.
 name: Update Substack posts
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # daily, 05:17 UTC
-  push:
-    branches: [main]
-    paths-ignore: [posts.json]  # don't react to our own commit
+    - cron: "17 * * * *"
   workflow_dispatch:            # "Run workflow" button in the Actions tab
 
 permissions:
   contents: write
+  pages: write
+
+concurrency: substack
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python scripts/fetch_substack.py
+      - uses: actions/checkout@v5
+      - run: python3 scripts/fetch_substack.py
       - name: Commit posts.json if it changed
+        id: commit
         run: |
           if git diff --quiet -- posts.json; then
             echo "No new posts."
@@ -31,5 +32,23 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add posts.json
             git commit -m "Update Substack posts"
+            git pull --rebase
             git push
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
           fi
+      # A push made by a job does not publish the site by itself, so ask for it.
+      - name: Publish the site
+        if: steps.commit.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Could not ask for a new build."
+      # Fails (and GitHub sends me an email) if the new list does not show up on the site.
+      - name: Check that it is live
+        if: steps.commit.outputs.changed == 'yes'
+        run: |
+          for i in $(seq 1 40); do
+            curl -sf "https://ameursault.de/posts.json?x=$GITHUB_RUN_ID$i" | cmp -s - posts.json && echo "Live." && exit 0
+            sleep 15
+          done
+          echo "::error::posts.json was committed but is not live after 10 minutes."
+          exit 1

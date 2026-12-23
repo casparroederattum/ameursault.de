@@ -228,7 +228,7 @@
   fetch("posts.json", { cache: "no-cache" })
     .then(function (r) { return r.json(); })
     .then(function (posts) {
-      if (!Array.isArray(posts) || posts.length === 0) return; // keep "Learning it right now."
+      if (!Array.isArray(posts) || posts.length === 0) return; // nothing yet: the section stays as it is
       var list = document.getElementById("posts");
       list.replaceChildren();
       posts.slice(0, 5).forEach(function (post) {
@@ -237,12 +237,17 @@
         var li = make("li");
         var a = make("a");
         a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
         var date = new Date(post.date);
         var time = make("time", null, isNaN(date) ? "" :
-          date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
+          date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
         if (!isNaN(date)) time.dateTime = post.date;
         a.appendChild(time);
-        a.appendChild(make("span", null, post.title));
+        var text = make("span", "post-text");
+        text.appendChild(make("span", "post-title", post.title + " ↗"));
+        if (post.subtitle) text.appendChild(make("span", "post-sub", post.subtitle));
+        a.appendChild(text);
         li.appendChild(a);
         list.appendChild(li);
       });
