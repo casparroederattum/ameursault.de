@@ -725,6 +725,35 @@ h1.dots, h2.dots { width: fit-content; max-width: 100%; }
   .margin-note-text { font-size: 0.74rem; }
 }
 
+/* Day 17: a graph with my handwriting to the right of the text. Only on wide screens held sideways (Mac, iPad). */
+.side-graph, .project figure .side-arrow { display: none; }
+@media (min-width: 1100px) and (orientation: landscape) {
+  .project figure.has-side-graph {
+    display: grid; grid-template-columns: 484px minmax(0, 680px); column-gap: 88px; align-items: start;
+    margin-right: calc((688px - 100vw) / 2 + 26px); /* runs on into the empty right margin */
+  }
+  .side-graph { display: block; }
+  .has-side-graph figcaption p { position: relative; }
+  .project figure .side-arrow {
+    display: block; position: absolute; left: calc(100% + 4px); top: 3.1em;
+    width: 82px; max-width: none; height: auto; border: 0; background: none;
+  }
+  .side-chart { display: block; width: 100%; height: auto; padding: 14px 14px 10px; background: var(--card); border: 1px solid var(--line); font-family: var(--font); }
+  .side-chart .c-tick { font-size: 12px; fill: rgba(0, 0, 0, 0.6); }
+  .side-chart .s-bc { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  .side-chart .s-dagger { fill: none; stroke: #1b62b5; stroke-width: 2.4; stroke-dasharray: 8 4; }
+  .side-chart .s-label { font-size: 12px; font-weight: 700; }
+  .side-chart .s-label-dagger { fill: #1b62b5; }
+  .side-sums { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 16px; }
+  .project figure .side-sums img { display: block; width: 63%; height: auto; border: 0; background: none; }
+  .project figure .side-sums img + img { width: 94%; }
+  .project .side-foot { margin: 14px 0 0; font-size: 0.72rem; color: rgba(0, 0, 0, 0.6); }
+}
+@media (min-width: 1800px) and (orientation: landscape) { /* room for both notes side by side, as I drew them */
+  .project figure .side-sums img { width: 38%; }
+  .project figure .side-sums img + img { width: 57%; }
+}
+
 /* SO-101 page, desktop only: the white follower arm with the parallel gripper, from the left edge to the right.
    Solid beside the text column, a pencil drawing behind it. Both pictures line up exactly. */
 @media screen and (min-width: 1240px) {

@@ -22,7 +22,7 @@
   <link rel="icon" href="favicon.svg?v=7" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png?v=7" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=7">
-  <link rel="stylesheet" href="css/style.css?v=87">
+  <link rel="stylesheet" href="css/style.css?v=88">
   <link rel="stylesheet" href="vendor/katex/katex.min.css" media="(min-width: 1240px)">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/auto-render.min.js"></script>
@@ -301,13 +301,33 @@
   </figure>
   </section>
   <section class="day" id="day-17" data-days="17" data-title="140 new demos">
-  <figure>
+  <figure class="has-side-graph">
     <figcaption>
       <p>Day 17/28: Teaching a 300$ robotic arm to play Jenga. <a href="https://x.com/ameursault007/status/2135386111002210485" target="_blank" rel="noopener">On&nbsp;X&nbsp;↗</a></p>
-      <p>Did 140 demos yesterday of many different positions and angles. Still have to check the evaluations on these, but I'm hoping for a success rate of 90%+. After that works, I'm going to start adding Human-Gated Dataset Aggregation (HG-DAgger) to the policy.</p>
+      <p>Did 140 demos yesterday of many different positions and angles. Still have to check the evaluations on these, but I'm hoping for a success rate of 90%+. After that works, I'm going to start adding Human-Gated Dataset Aggregation (HG-DAgger) to the policy.<img class="side-arrow" src="img/arrow-black.svg" width="901" height="153" alt=""></p>
       <p>Basically what I have to do then is take over the robot if it ends up in a situation unfamiliar to it. I believe that would help a lot, because it's not only important to get a 98%+ success rate on placing the blocks, but also that the robot can fix a mistake - it can't do that right now.</p>
       <p>But I'll be home for Christmas for the next week, so I'm going to pause the challenge and just read through some theory for 8-9 days and then get back to it and hopefully finish it by Jan. 5th.</p>
     </figcaption>
+    <aside class="side-graph" aria-label="Why DAgger helps: graph and notes for Day 17">
+      <svg class="side-chart" viewBox="0 0 480 378" role="img" aria-label="Line chart of the error bound against the task length T from 0 to 100 steps, for an error rate epsilon of 0.01. Behaviour cloning, epsilon times T squared, bends up to 100. DAgger, epsilon times T, stays almost flat and ends at 1. My handwritten notes: This is how the errors in a run without DAgger add up. DAgger helps the robot recover from mistakes.">
+      <text class="c-tick" x="38" y="336" dy="0.35em" text-anchor="end">0</text><text class="c-tick" x="44" y="354" text-anchor="middle">0</text><line class="c-grid" x1="44" x2="466" y1="176" y2="176"/><text class="c-tick" x="38" y="176" dy="0.35em" text-anchor="end">50</text><text class="c-tick" x="255" y="354" text-anchor="middle">50</text><line class="c-grid" x1="44" x2="466" y1="16" y2="16"/><text class="c-tick" x="38" y="16" dy="0.35em" text-anchor="end">100</text><text class="c-tick" x="466" y="354" text-anchor="middle">100</text>
+      <text class="c-tick" x="255" y="373" text-anchor="middle">task length T (steps)</text>
+      <text class="c-tick" transform="translate(11 176) rotate(-90)" text-anchor="middle">error bound</text>
+      <path class="c-axis" fill="none" d="M44 16V336H466"/>
+      <path class="s-bc" d="M44 336Q255 336 466 16"/>
+      <path class="s-dagger" d="M44 336L466 332.8"/>
+      <text class="c-tick" x="54" y="32">ε = 0.01</text>
+      <text class="s-label" x="424" y="36" text-anchor="end">behaviour cloning: εT²</text>
+      <text class="s-label s-label-dagger" x="466" y="325" text-anchor="end">DAgger: εT</text>
+      <image href="img/day17-bc.svg" x="54" y="46" width="255" height="105"/><image href="img/day17-bc-arrow.svg" x="316" y="100" width="80" height="11"/>
+      <image href="img/day17-dagger.svg" x="294" y="220" width="172" height="86"/><image href="img/day17-dagger-arrow.svg" x="274" y="300" width="20" height="31"/>
+      </svg>
+      <div class="side-sums">
+        <img src="img/day17-sum-bc.svg" width="255" height="152" alt="J of behaviour cloning is at most about the sum over t from 1 to T of epsilon times (T minus t plus 1), which is epsilon times T(T+1)/2. If the mistake happens at t, the errors cost T minus t plus 1 steps.">
+        <img src="img/day17-sum-dagger.svg" width="381" height="154" alt="J of DAgger is about the sum over t from 1 to T of epsilon, which is epsilon times T. As it learns to recover from deviations, so mistake costs only one step.">
+      </div>
+      <p class="side-foot">theoretical upper bounds, not measurements</p>
+    </aside>
   </figure>
   </section>
   <script src="js/days.js?v=5"></script>
