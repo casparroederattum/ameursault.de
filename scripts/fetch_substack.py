@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-FEED_URL = "https://casparrder1.substack.com/feed"
+FEED_URL = "https://casparroeder.substack.com/feed"
 OUT = Path(__file__).resolve().parent.parent / "posts.json"
 MAX_POSTS = 5
 MAX_SUBTITLE = 200  # without a subtitle Substack may send the start of the article instead
